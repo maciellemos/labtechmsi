@@ -198,6 +198,14 @@
         </div>
       </div>
 
+<!-- ABAS RÁPIDAS DE CATEGORIA -->
+      <div class="flex flex-wrap items-center gap-2 mb-6">
+        <button type="button" onclick="setStoreTab('')" data-store-tab="" class="store-tab-btn px-4 py-2 rounded-xl bg-purple-500 text-slate-950 font-extrabold text-xs transition">🛍️ Todos</button>
+        <button type="button" onclick="setStoreTab('Smartphone')" data-store-tab="Smartphone" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-purple-400 font-bold text-xs transition">📱 Android & iPhone</button>
+        <button type="button" onclick="setStoreTab('Android')" data-store-tab="Android" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-purple-400 font-bold text-xs transition">🤖 Android</button>
+        <button type="button" onclick="setStoreTab('iPhone')" data-store-tab="iPhone" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-purple-400 font-bold text-xs transition">🍎 iPhone</button>
+        <button type="button" onclick="setStoreTab('Hardware / Upgrade')" data-store-tab="Hardware / Upgrade" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-purple-400 font-bold text-xs transition">💻 Hardware / Kits</button>
+      </div>      
       <div id="public-store-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
     </section>
     <!-- RASTREAR OS -->
@@ -2257,15 +2265,45 @@
       return '🎧';
     }
 
+ let activeStoreTab = '';
+
+    function setStoreTab(tabValue) {
+      activeStoreTab = tabValue;
+      const select = document.getElementById('store-category-filter');
+      if (select && (tabValue === '' || tabValue === 'Smartphone' || tabValue === 'Hardware / Upgrade')) {
+        select.value = tabValue;
+      }
+      document.querySelectorAll('.store-tab-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-store-tab') === tabValue;
+        btn.className = isActive
+          ? 'store-tab-btn px-4 py-2 rounded-xl bg-purple-500 text-slate-950 font-extrabold text-xs transition'
+          : 'store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-purple-400 font-bold text-xs transition';
+      });
+      renderPublicStore();
+    }
+
     function renderPublicStore() {
       const grid = document.getElementById('public-store-grid');
       if (!grid) return;
       const query = (document.getElementById('store-search-input')?.value || '').toLowerCase().trim();
-      const catFilter = document.getElementById('store-category-filter')?.value || '';
-      const items = publicStoreItems.filter(p => (!catFilter || p.category === catFilter) && (!query || `${p.name} ${p.description || ''} ${p.category}`.toLowerCase().includes(query)));
+      const catFilter = activeStoreTab || (document.getElementById('store-category-filter')?.value || '');
+
+      const items = publicStoreItems.filter(p => {
+        const isPhone = p.category === 'Smartphone' || /iphone|samsung|motorola|xiaomi|redmi|galaxy|moto/i.test(p.name);
+        const isIphone = /iphone|apple/i.test(`${p.name} ${p.description || ''}`);
+
+        let matchesCat = true;
+        if (catFilter === 'Smartphone') matchesCat = isPhone;
+        else if (catFilter === 'Android') matchesCat = isPhone && !isIphone;
+        else if (catFilter === 'iPhone') matchesCat = isPhone && isIphone;
+        else if (catFilter) matchesCat = p.category === catFilter;
+
+        const matchesQuery = !query || `${p.name} ${p.description || ''} ${p.category}`.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
 
       if (!items.length) {
-        grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-4 glass-card rounded-2xl p-8 text-center space-y-2"><p class="text-slate-300 font-semibold">Nenhum produto disponível nesta busca no momento.</p><p class="text-xs text-slate-400">Consulte disponibilidade no WhatsApp (84) 99121-6849.</p></div>`;
+        grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-4 glass-card rounded-2xl p-8 text-center space-y-2"><p class="text-slate-300 font-semibold">Nenhum produto disponível nesta aba no momento.</p><p class="text-xs text-slate-400">Consulte disponibilidade no WhatsApp (84) 99121-6849.</p></div>`;
         return;
       }
 
