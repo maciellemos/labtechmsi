@@ -2295,20 +2295,21 @@ let activeStoreTab = '';
       const query = (document.getElementById('store-search-input')?.value || '').toLowerCase().trim();
       const catFilter = activeStoreTab || (document.getElementById('store-category-filter')?.value || '');
 
-     const text = `${p.name} ${p.description || ''}`;
-const isAccessory = /acess[oó]rio/i.test(p.category || '') || /pel[ií]cula|carregador|cabo|fonte|capa|capinha|fone|adaptador|suporte|power\s?bank/i.test(text);
-const isPhone = !isAccessory && (p.category === 'Smartphone' || /iphone|samsung|motorola|xiaomi|redmi|galaxy|moto/i.test(p.name));
-const isIphone = /iphone|apple/i.test(`${p.name} ${p.description || ''}`);
+      const items = publicStoreItems.filter(p => {
+        const text = `${p.name} ${p.description || ''}`;
+        const isAccessory = /acess[oó]rio/i.test(p.category || '') || /pel[ií]cula|carregador|cabo|fonte|capa|capinha|fone|adaptador|suporte|power\s?bank/i.test(text);
+        const isPhone = !isAccessory && (p.category === 'Smartphone' || /iphone|samsung|motorola|xiaomi|redmi|galaxy|moto/i.test(p.name));
+        const isIphone = /iphone|apple/i.test(`${p.name} ${p.description || ''}`);
 
-let matchesCat = true;
-if (catFilter === 'Acessório') matchesCat = isAccessory;
-else if (catFilter === 'Smartphone') matchesCat = isPhone;
-else if (catFilter === 'iPhone') matchesCat = isPhone && isIphone;
-else if (catFilter) matchesCat = !isAccessory && !isPhone && p.category === catFilter;
+        let matchesCat = true;
+        if (catFilter === 'Acessório') matchesCat = isAccessory;
+        else if (catFilter === 'Smartphone') matchesCat = isPhone;
+        else if (catFilter === 'iPhone') matchesCat = isPhone && isIphone;
+        else if (catFilter) matchesCat = !isAccessory && !isPhone && p.category === catFilter;
 
-const matchesQuery = !query || `${p.name} ${p.description || ''} ${p.category}`.toLowerCase().includes(query);
-return matchesCat && matchesQuery;
-```[cite: 16]
+        const matchesQuery = !query || `${p.name} ${p.description || ''} ${p.category}`.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
 
       if (counter) {
         counter.textContent = `${items.length} ${items.length === 1 ? 'item disponível' : 'itens disponíveis'}`;
@@ -2346,100 +2347,6 @@ return matchesCat && matchesQuery;
         </div>
       `).join('');
     }
-
-    function updateCartBadges() {
-      const totalItems = shoppingCart.reduce((acc, item) => acc + item.qty, 0);
-      const b1 = document.getElementById('header-cart-count');
-      const b2 = document.getElementById('store-btn-cart-count');
-      if (b1) b1.textContent = totalItems;
-      if (b2) b2.textContent = totalItems;
-    }
-
-    function addToCart(productId) {
-      const product = publicStoreItems.find(p => String(p.id) === String(productId));
-      if (!product) return;
-      const existing = shoppingCart.find(c => String(c.id) === String(productId));
-      if (existing) {
-        if (existing.qty < product.qty) existing.qty += 1;
-        else return alert('Quantidade máxima disponível em estoque atingida.');
-      } else {
-        shoppingCart.push({ id: product.id, name: product.name, price: Number(product.sell_price), maxQty: Number(product.qty), qty: 1 });
-      }
-      updateCartBadges();
-      openCartModal();
-    }
-
-    function changeCartQty(productId, delta) {
-      const idx = shoppingCart.findIndex(c => String(c.id) === String(productId));
-      if (idx === -1) return;
-      const next = shoppingCart[idx].qty + delta;
-      if (next <= 0) shoppingCart.splice(idx, 1);
-      else if (next <= shoppingCart[idx].maxQty) shoppingCart[idx].qty = next;
-      updateCartBadges();
-      renderCartModal();
-    }
-
-    function openCartModal() {
-      document.getElementById('cart-pix-box')?.classList.add('hidden');
-      renderCartModal();
-      openModal('cart-modal');
-    }
-
-    function renderCartModal() {
-      const container = document.getElementById('cart-items-container');
-      const checkoutSec = document.getElementById('cart-checkout-section');
-      if (!shoppingCart.length) {
-        container.innerHTML = `<p class="text-center text-slate-400 py-6">Seu carrinho da LABTECH Store está vazio.</p>`;
-        checkoutSec.classList.add('hidden');
-        return;
-      }
-      checkoutSec.classList.remove('hidden');
-      const total = shoppingCart.reduce((acc, i) => acc + (i.price * i.qty), 0);
-      document.getElementById('cart-total-display').textContent = formatCurrency(total);
-      container.innerHTML = shoppingCart.map(item => `
-        <div class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 flex items-center justify-between gap-2">
-          <div>
-            <p class="font-bold text-white text-sm">${escapeHTML(item.name)}</p>
-            <p class="text-slate-400">${formatCurrency(item.price)} cada</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-slateDark-800 text-white font-bold">-</button>
-            <span class="font-bold text-white px-1">${item.qty}</span>
-            <button type="button" onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-slateDark-800 text-white font-bold">+</button>
-          </div>
-        </div>
-      `).join('');
-    }
-    function openCartModal() {
-      document.getElementById('cart-pix-box')?.classList.add('hidden');
-      renderCartModal();
-      openModal('cart-modal');
-    }
-
-  function renderCartModal() {
-      const container = document.getElementById('cart-items-container');
-      const checkoutSec = document.getElementById('cart-checkout-section');
-      if (!shoppingCart.length) {
-        container.innerHTML = `<p class="text-center text-slate-400 py-6">Seu carrinho da LABTECH Store está vazio.</p>`;
-        checkoutSec.classList.add('hidden');
-        return;
-      }
-      checkoutSec.classList.remove('hidden');
-      const total = shoppingCart.reduce((acc, i) => acc + (i.price * i.qty), 0);
-      document.getElementById('cart-total-display').textContent = formatCurrency(total);
-      container.innerHTML = shoppingCart.map(item => `
-        <div class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 flex items-center justify-between gap-2">
-          <div>
-            <p class="font-bold text-white text-sm">${escapeHTML(item.name)}</p>
-            <p class="text-slate-400">${formatCurrency(item.price)} cada</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-slateDark-800 text-white font-bold">-</button>
-            <span class="font-bold text-white px-1">${item.qty}</span>
-            <button type="button" onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-slateDark-800 text-white font-bold">+</button>
-          </div>
-        </div>
-      `).join('');
     }    async function showCartPix() {
       await loadPixSettings();
       const total = shoppingCart.reduce((acc, i) => acc + (i.price * i.qty), 0);
