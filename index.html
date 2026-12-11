@@ -2347,7 +2347,7 @@ let activeStoreTab = '';
         </div>
       `).join('');
     }
-    }    async function showCartPix() {
+     async function showCartPix() {
       await loadPixSettings();
       const total = shoppingCart.reduce((acc, i) => acc + (i.price * i.qty), 0);
       const pixCode = generatePixBrCode(cachedPix.pix_key, cachedPix.pix_receiver, total, 'STORE' + Math.floor(1000 + Math.random() * 9000));
