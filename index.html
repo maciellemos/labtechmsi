@@ -201,10 +201,11 @@
 <!-- ABAS RÁPIDAS DE CATEGORIA -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-800/80">
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="setStoreTab('')" data-store-tab="" class="store-tab-btn px-4 py-2 rounded-xl bg-purple-500 text-slate-950 font-extrabold text-xs tracking-wide transition">Todos</button>
-          <button type="button" onclick="setStoreTab('Smartphone')" data-store-tab="Smartphone" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">Smartphones</button>
-          <button type="button" onclick="setStoreTab('Acessório')" data-store-tab="Acessório" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">Acessórios</button>
-          <button type="button" onclick="setStoreTab('Hardware / Upgrade')" data-store-tab="Hardware / Upgrade" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">Hardware & Kits</button>
+          <button type="button" onclick="setStoreTab('')" data-store-tab="" class="store-tab-btn px-4 py-2 rounded-xl bg-purple-500 text-slate-950 font-extrabold text-xs tracking-wide transition">🛍️ Todos</button>
+          <button type="button" onclick="setStoreTab('Smartphone')" data-store-tab="Smartphone" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">📱 Smartphones</button>
+          <button type="button" onclick="setStoreTab('iPhone')" data-store-tab="iPhone" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">🍎 iPhone</button>
+          <button type="button" onclick="setStoreTab('Acessório')" data-store-tab="Acessório" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">🔌 Acessórios</button>
+          <button type="button" onclick="setStoreTab('Hardware / Upgrade')" data-store-tab="Hardware / Upgrade" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">💻 Hardware & Kits</button>
         </div>
         <span id="store-items-counter" class="text-xs text-slate-400 font-medium"></span>
       </div>
@@ -2292,16 +2293,16 @@ let activeStoreTab = '';
       const query = (document.getElementById('store-search-input')?.value || '').toLowerCase().trim();
       const catFilter = activeStoreTab || (document.getElementById('store-category-filter')?.value || '');
 
-      const items = publicStoreItems.filter(p => {
-        const text = `${p.name} ${p.description || ''}`;
+      const text = `${p.name} ${p.description || ''}`;
         const isAccessory = /acess[oó]rio/i.test(p.category || '') || /pel[ií]cula|carregador|cabo|fonte|capa|capinha|fone|adaptador|suporte|power\s?bank/i.test(text);
         const isPhone = !isAccessory && (p.category === 'Smartphone' || /iphone|samsung|motorola|xiaomi|redmi|galaxy|moto/i.test(p.name));
+        const isIphone = /iphone|apple/i.test(`${p.name} ${p.description || ''}`);
 
         let matchesCat = true;
         if (catFilter === 'Acessório') matchesCat = isAccessory;
         else if (catFilter === 'Smartphone') matchesCat = isPhone;
+        else if (catFilter === 'iPhone') matchesCat = isPhone && isIphone;
         else if (catFilter) matchesCat = !isAccessory && !isPhone && p.category === catFilter;
-
         const matchesQuery = !query || `${p.name} ${p.description || ''} ${p.category}`.toLowerCase().includes(query);
         return matchesCat && matchesQuery;
       });
