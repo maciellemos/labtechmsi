@@ -2295,19 +2295,20 @@ let activeStoreTab = '';
       const query = (document.getElementById('store-search-input')?.value || '').toLowerCase().trim();
       const catFilter = activeStoreTab || (document.getElementById('store-category-filter')?.value || '');
 
-      const text = `${p.name} ${p.description || ''}`;
-        const isAccessory = /acess[oó]rio/i.test(p.category || '') || /pel[ií]cula|carregador|cabo|fonte|capa|capinha|fone|adaptador|suporte|power\s?bank/i.test(text);
-        const isPhone = !isAccessory && (p.category === 'Smartphone' || /iphone|samsung|motorola|xiaomi|redmi|galaxy|moto/i.test(p.name));
-        const isIphone = /iphone|apple/i.test(`${p.name} ${p.description || ''}`);
+     const text = `${p.name} ${p.description || ''}`;
+const isAccessory = /acess[oó]rio/i.test(p.category || '') || /pel[ií]cula|carregador|cabo|fonte|capa|capinha|fone|adaptador|suporte|power\s?bank/i.test(text);
+const isPhone = !isAccessory && (p.category === 'Smartphone' || /iphone|samsung|motorola|xiaomi|redmi|galaxy|moto/i.test(p.name));
+const isIphone = /iphone|apple/i.test(`${p.name} ${p.description || ''}`);
 
-        let matchesCat = true;
-        if (catFilter === 'Acessório') matchesCat = isAccessory;
-        else if (catFilter === 'Smartphone') matchesCat = isPhone;
-        else if (catFilter === 'iPhone') matchesCat = isPhone && isIphone;
-        else if (catFilter) matchesCat = !isAccessory && !isPhone && p.category === catFilter;
-        const matchesQuery = !query || `${p.name} ${p.description || ''} ${p.category}`.toLowerCase().includes(query);
-        return matchesCat && matchesQuery;
-      });
+let matchesCat = true;
+if (catFilter === 'Acessório') matchesCat = isAccessory;
+else if (catFilter === 'Smartphone') matchesCat = isPhone;
+else if (catFilter === 'iPhone') matchesCat = isPhone && isIphone;
+else if (catFilter) matchesCat = !isAccessory && !isPhone && p.category === catFilter;
+
+const matchesQuery = !query || `${p.name} ${p.description || ''} ${p.category}`.toLowerCase().includes(query);
+return matchesCat && matchesQuery;
+```[cite: 16]
 
       if (counter) {
         counter.textContent = `${items.length} ${items.length === 1 ? 'item disponível' : 'itens disponíveis'}`;
