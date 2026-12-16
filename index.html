@@ -1022,7 +1022,13 @@
 
       <div class="grid lg:grid-cols-2 gap-6">
         <div class="glass-card rounded-2xl p-6 space-y-3">
-          <h3 class="font-bold text-white text-base">📦 Estoque & Controle da Vitrine Store</h3>
+        
+<div class="flex items-center justify-between gap-2 mb-3">
+  <h3 class="font-bold text-white text-base">📦 Estoque & Controle da Vitrine Store</h3>
+  <button type="button" onclick="importDefaultCatalogToInventory()" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
+    Importar Catálogo Base
+  </button>
+</div>         
           <div id="bench-inventory-list" class="space-y-2.5"></div>
         </div>
         <div class="glass-card rounded-2xl p-6 space-y-3">
@@ -2225,7 +2231,43 @@
       { id: 'def-kit1155', tag: '💻 Kit Upgrade PC Completo', title: 'Kit LGA 1155 • Core i5-2400 + Placa Nova TCN', desc: 'Placa-mãe LGA 1155 NOVA (1 ano garantia Ibyte) + Processador Intel Core i5 + Memória DDR3.', price: 'R$ 380,00' },
       { id: 'def-i57600t', tag: '⚡ Hardware Testado na Bancada', title: 'Processador Intel Core i5-7600T (LGA 1151)', desc: '7ª Geração • 4 Núcleos • Até 3.70 GHz Turbo • Baixo Consumo 35W • Vídeo HD 630.', price: 'R$ 250,00' }
     ];
+async function importDefaultCatalogToInventory() {
+  try {
+    const existingNames = new Set(
+      (cachedInventory || []).map(item => String(item.name || '').trim().toLowerCase())
+    );
 
+    const missingItems = (DEFAULT_STORE_CATALOG || [])
+      .filter(item => !existingNames.has(String(item.name || '').trim().toLowerCase()))
+      .map(item => ({
+        name: item.name,
+        category: item.category || 'Acessório',
+        qty: Number(item.qty) || 1,
+        cost_price: 0,
+        sell_price: Number(item.sell_price) || 0,
+        show_in_store: item.show_in_store !== false,
+        image_url: item.image_url || '',
+        description: item.description || ''
+      }));
+
+    if (missingItems.length === 0) {
+      alert('Todos os itens do catálogo padrão já estão no estoque!');
+      return;
+    }
+
+    const { error } = await supabaseClient.from('inventory').insert(missingItems);
+    if (error) throw error;
+
+    if (typeof refreshAllBenchData === 'function') {
+      await refreshAllBenchData();
+    }
+
+    alert(`${missingItems.length} item(ns) importado(s) para o estoque com sucesso!`);
+  } catch (err) {
+    console.error('Erro ao importar catálogo:', err);
+    alert('Erro ao importar catálogo: ' + (err.message || err));
+  }
+}
     let currentBannerIdx = 0;
 
     function renderStoreBanner() {
