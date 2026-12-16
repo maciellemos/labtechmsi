@@ -4569,11 +4569,72 @@ document.addEventListener('DOMContentLoaded', () => {
           <td class="py-2 px-2 text-slate-400">${item.location_box || '-'}</td>
           <td class="py-2 px-2 text-slate-300">${item.condition_notes || '-'}</td>
           <td class="py-2 px-2 text-right font-bold text-emerald-400">R$ ${Number(item.estimated_value || 0).toFixed(2)}</td>
-          <td class="py-2 px-2 text-right"><button type="button" onclick="deleteBenchInventoryItem(${item.id})" class="text-rose-400 hover:text-rose-300 font-bold">Excluir</button></td>
+          <td class="py-2 px-2 text-right whitespace-nowrap space-x-2">
+  <button type="button" onclick="moveBenchItemToInventory(${item.id})" class="text-cyan-400 hover:text-cyan-300 font-bold">Para Estoque</button>
+  <button type="button" onclick="deleteBenchInventoryItem(${item.id})" class="text-rose-400 hover:text-rose-300 font-bold">Excluir</button>
+</td>
+          
         </tr>
       `).join('') || '<tr><td colspan="7" class="py-4 text-center text-slate-500">Nenhum item registrado.</td></tr>';
     }
+function mapBenchCategoryToInventory(item) {
+  const name = String(item.brand_model || '').toLowerCase();
+  const type = String(item.device_type || '').toLowerCase();
 
+  if (name.includes('iphone') || type.includes('apple')) return 'Apple';
+  if (name.includes('kit') || type.includes('hardware')) return 'Hardware & Kits';
+  if (type.includes('smartphone') || type.includes('android')) return 'Android';
+  return 'Acessório';
+}
+
+async function moveBenchItemToInventory(id) {
+  try {
+    const item = (allBenchInventory || []).find(i => String(i.id) === String(id));
+    if (!item) {
+      alert('Item do levantamento não encontrado.');
+      return;
+    }
+
+    const sellPrice = Number(item.estimated_value || 0);
+    if (sellPrice <= 0) {
+      const okZero = confirm('Este item está com Valor Est. zerado (R$ 0,00). Deseja enviar mesmo assim para o estoque?');
+      if (!okZero) return;
+    }
+
+    const descParts = [];
+    if (item.condition_notes) descParts.push(item.condition_notes);
+    if (item.location_box) descParts.push(`Origem: ${item.location_box}`);
+
+    const payload = {
+      name: item.brand_model,
+      category: mapBenchCategoryToInventory(item),
+      qty: 1,
+      cost_price: 0,
+      sell_price: sellPrice,
+      show_in_store: item.ownership === 'loja',
+      image_url: '',
+      description: descParts.join(' • ')
+    };
+
+    const { error } = await supabaseClient.from('inventory').insert([payload]);
+    if (error) throw error;
+
+    if (typeof refreshAllBenchData === 'function') {
+      await refreshAllBenchData();
+    }
+
+    const shouldRemove = confirm(`"${item.brand_model}" enviado para o Estoque! Deseja remover também da tabela de Levantamento?`);
+    if (shouldRemove) {
+      await supabaseClient.from('bench_inventory').delete().eq('id', item.id);
+      if (typeof loadBenchInventory === 'function') {
+        await loadBenchInventory();
+      }
+    }
+  } catch (err) {
+    console.error('Erro ao mover item para o estoque:', err);
+    alert('Erro ao mover para o estoque: ' + (err.message || err));
+  }
+}
     // ==================== INVESTIMENTOS & METAS (IDs meta-*) ====================
     const DEFAULT_FAVORITE_STORES = [
       { name: 'TechFelipe', url: 'https://www.techfelipe.com.br/' },
