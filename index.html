@@ -2893,6 +2893,7 @@ let activeStoreTab = '';
             <p class="text-slate-400">Custo: ${formatCurrency(item.cost_price)} • Venda: <strong class="text-emerald-400">${formatCurrency(item.sell_price)}</strong></p>
           </div>
           <div class="flex items-center gap-2">
+          <button type="button" onclick="editInventoryItem('${item.id}')" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-[11px] font-semibold">Editar</button>
             <button type="button" onclick="toggleItemInStore(${item.id}, ${!item.show_in_store})" class="px-2 py-1 rounded-lg bg-slateDark-800 hover:bg-purple-500/20 text-purple-300 text-[11px] font-semibold">${item.show_in_store ? 'Ocultar' : 'Publicar'}</button>
             <span class="px-2.5 py-1 rounded-lg font-bold ${item.qty <= 1 ? 'bg-amber-500/20 text-amber-300' : 'bg-slateDark-800 text-white'}">${item.qty} un.</span>
             <button type="button" onclick="deleteInventoryItem(${item.id})" class="text-slate-500 hover:text-rose-400">✕</button>
@@ -2919,23 +2920,50 @@ let activeStoreTab = '';
     }
 
     async function handleInventoryCreate(e) {
-      e.preventDefault();
-      const payload = {
-        name: document.getElementById('prod-name').value.trim(),
-        category: document.getElementById('prod-category').value,
-        qty: parseInt(document.getElementById('prod-qty').value, 10) || 0,
-        cost_price: parseFloat(document.getElementById('prod-cost').value) || 0,
-        sell_price: parseFloat(document.getElementById('prod-sell').value) || 0,
-        show_in_store: document.getElementById('prod-show-store').value === 'true',
-        image_url: document.getElementById('prod-image').value.trim(),
-        description: document.getElementById('prod-desc').value.trim()
-      };
-      const { error } = await supabaseClient.from('inventory').insert([payload]);
-      if (error) return alert('Erro ao cadastrar item: ' + error.message);
-      e.target.reset();
-      clearProductImagePreview();
-      await refreshAllBenchData();
-    }
+  e.preventDefault();
+
+  const existingItem = editingInventoryId
+    ? (cachedInventory || []).find(i => String(i.id) === String(editingInventoryId))
+    : null;
+
+  const rawImageUrl = document.getElementById('prod-image').value.trim();
+  const finalImageUrl = rawImageUrl || (existingItem ? (existingItem.image_url || '') : '');
+
+  const payload = {
+    name: document.getElementById('prod-name').value.trim(),
+    category: document.getElementById('prod-category').value,
+    qty: parseInt(document.getElementById('prod-qty').value, 10) || 0,
+    cost_price: parseFloat(document.getElementById('prod-cost').value) || 0,
+    sell_price: parseFloat(document.getElementById('prod-sell').value) || 0,
+    show_in_store: document.getElementById('prod-show-store').value === 'true',
+    image_url: finalImageUrl,
+    description: document.getElementById('prod-desc').value.trim()
+  };
+
+  if (editingInventoryId) {
+    const { error } = await supabaseClient
+      .from('inventory')
+      .update(payload)
+      .eq('id', editingInventoryId);
+
+    if (error) return alert('Erro ao atualizar item: ' + error.message);
+
+    editingInventoryId = null;
+    const form = e.target;
+    const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+    if (submitBtn) submitBtn.textContent = 'Salvar Produto no Estoque';
+  } else {
+    const { error } = await supabaseClient
+      .from('inventory')
+      .insert([payload]);
+
+    if (error) return alert('Erro ao cadastrar item: ' + error.message);
+  }
+
+  e.target.reset();
+  clearProductImagePreview();
+  await refreshAllBenchData();
+}
 
     function processProductImageFile(e) {
       const file = e.target.files?.[0];
