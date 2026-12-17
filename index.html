@@ -2384,19 +2384,17 @@ let activeStoreTab = '';
               <span class="text-base font-extrabold text-emerald-400">${formatCurrency(item.sell_price)}</span>
             </div>
             <button type="button" onclick="addToCart('${item.id}')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-cyan-500 hover:opacity-90 text-slate-950 font-extrabold text-xs transition">+ Adicionar</button>
-          </div>
+         </div>
         </div>
       `).join('');
     }
-   if (typeof shoppingCart === 'undefined') {
-  var shoppingCart = [];
 
-function addToCart(itemId) {
-  const pool = [
-    ...(typeof publicStoreItems !== 'undefined' ? publicStoreItems : []),
-    ...(typeof cachedInventory !== 'undefined' ? cachedInventory : [])
-  ];
-  const item = pool.find((prod) => String(prod.id) === String(itemId));
+    function addToCart(itemId) {
+      const pool = [
+        ...(typeof publicStoreItems !== 'undefined' ? publicStoreItems : []),
+        ...(typeof cachedInventory !== 'undefined' ? cachedInventory : [])
+      ];
+      const item = pool.find((prod) => String(prod.id) === String(itemId));
   if (!item) return;
 
   const unitPrice = Number(item.sell_price ?? item.price ?? 0) || 0;
