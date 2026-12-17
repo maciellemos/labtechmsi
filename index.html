@@ -2948,7 +2948,40 @@ let activeStoreTab = '';
         </div>
       `).join('') || '<p class="text-xs text-slate-400">Nenhuma operação registada.</p>';
     }
+function editInventoryItem(id) {
+  const item = (cachedInventory || []).find(i => String(i.id) === String(id));
+  if (!item) {
+    alert('Item do estoque não encontrado.');
+    return;
+  }
 
+  editingInventoryId = item.id;
+
+  const setVal = (elId, val) => {
+    const el = document.getElementById(elId);
+    if (el) el.value = val;
+  };
+
+  setVal('prod-name', item.name || '');
+  setVal('prod-qty', item.qty ?? 1);
+  setVal('prod-cost', item.cost_price ?? 0);
+  setVal('prod-sell', item.sell_price ?? 0);
+  setVal('prod-show-store', item.show_in_store ? 'true' : 'false');
+  setVal('prod-image', item.image_url || '');
+  setVal('prod-desc', item.description || '');
+
+  const catSelect = document.getElementById('prod-category');
+  if (catSelect && item.category) {
+    const hasOption = Array.from(catSelect.options).some(opt => opt.value === item.category);
+    if (hasOption) {
+      catSelect.value = item.category;
+    }
+  }
+
+  if (catSelect) {
+    catSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
     function syncTradeDefaultPrice() {
       const itemId = document.getElementById('trade-item-select').value;
       const opType = document.getElementById('trade-type').value;
