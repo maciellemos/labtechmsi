@@ -2387,7 +2387,38 @@ let activeStoreTab = '';
         </div>
       `).join('');
     }
-     async function showCartPix() {
+    if (typeof shoppingCart === 'undefined') {
+  var shoppingCart = [];
+}
+
+function addToCart(itemId) {
+  const pool = [
+    ...(typeof publicStoreItems !== 'undefined' ? publicStoreItems : []),
+    ...(typeof cachedInventory !== 'undefined' ? cachedInventory : [])
+  ];
+  const item = pool.find((prod) => String(prod.id) === String(itemId));
+  if (!item) return;
+
+  const unitPrice = Number(item.sell_price ?? item.price ?? 0) || 0;
+  const existing = shoppingCart.find((entry) => String(entry.id) === String(item.id));
+
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    shoppingCart.push({
+      id: item.id,
+      name: item.name,
+      price: unitPrice,
+      qty: 1
+    });
+  }
+
+  if (typeof renderCart === 'function') renderCart();
+  if (typeof updateCartUI === 'function') updateCartUI();
+}
+
+window.addToCart = addToCart;
+    async function showCartPix() {
       await loadPixSettings();
       const total = shoppingCart.reduce((acc, i) => acc + (i.price * i.qty), 0);
       const pixCode = generatePixBrCode(cachedPix.pix_key, cachedPix.pix_receiver, total, 'STORE' + Math.floor(1000 + Math.random() * 9000));
