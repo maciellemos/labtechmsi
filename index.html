@@ -3005,9 +3005,16 @@ function editInventoryItem(id) {
   const payload = {
     name: document.getElementById('prod-name').value.trim(),
     category: document.getElementById('prod-category').value,
-    qty: parseInt(document.getElementById('prod-qty').value, 10) || 0,
-    cost_price: parseFloat(document.getElementById('prod-cost').value) || 0,
-    sell_price: parseFloat(document.getElementById('prod-sell').value) || 0,
+    qty: parseInt(
+  document.getElementById('prod-qty')?.value ?? (existingItem?.qty ?? 1),
+  10
+) || 0,
+cost_price: parseFloat(
+  String(document.getElementById('prod-cost')?.value ?? 0).replace(',', '.')
+) || 0,
+sell_price: parseFloat(
+  String(document.getElementById('prod-sell')?.value ?? 0).replace(',', '.')
+) || 0,
     show_in_store: document.getElementById('prod-show-store').value === 'true',
     image_url: finalImageUrl,
     description: document.getElementById('prod-desc').value.trim()
