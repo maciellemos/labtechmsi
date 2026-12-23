@@ -6563,13 +6563,13 @@ document.addEventListener('click', function(e) {
       const displayMsg = attachedLabels.length ? `${msg}\n\n[Anexos enviados: ${attachedLabels.join(' • ')}]` : msg;
       labAiAppendMsg('user', displayMsg);
 
-apiKey = (
+const activeApiKey = (
   localStorage.getItem(LAB_AI_KEY_STORAGE) ||
   document.getElementById('lab-ai-key')?.value ||
   ''
 ).trim();
 
-if (!apiKey) {
+if (!activeApiKey) {
   labAiAppendMsg('model', 'Cola uma API Key válida do Gemini e clica em Salvar Chave.');
   if (btn) { btn.disabled = false; btn.textContent = 'Enviar ➤'; }
   return;
@@ -6580,7 +6580,7 @@ if (!apiKey) {
       labAiHistory.push({ role: 'user', parts: [{ text: msg }] });
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeApiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
