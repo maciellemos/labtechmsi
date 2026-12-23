@@ -2243,7 +2243,7 @@
     </div>
   </div>
   <script>
-    const SUPABASE_URL = 'https://shhqlfxptomageoxlxbu.supabase.co';
+     SUPABASE_URL = 'https://shhqlfxptomageoxlxbu.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_JumNMKTABz50bB040Gm_iQ_eWvvjTxB';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -6563,8 +6563,17 @@ document.addEventListener('click', function(e) {
       const displayMsg = attachedLabels.length ? `${msg}\n\n[Anexos enviados: ${attachedLabels.join(' • ')}]` : msg;
       labAiAppendMsg('user', displayMsg);
 
-      const apiKey = (
+     apiKey = (
   document.getElementById('lab-ai-key')?.value ||
+  localStorage.getItem(LAB_AI_KEY_STORAGE) ||
+  ''
+).trim();
+
+if (!apiKey) {
+  labAiAppendMsg('model', 'Cola uma API Key válida do Gemini e clica em Salvar Chave.');
+  if (btn) { btn.disabled = false; btn.textContent = 'Enviar ➤'; }
+  return;
+}
   localStorage.getItem(LAB_AI_KEY_STORAGE) ||
   ''
 ).trim();
