@@ -6383,6 +6383,214 @@ document.addEventListener('click', function(e) {
     document.addEventListener('DOMContentLoaded', () => {
       setTimeout(bvInjectResetBtn, 400);
     });
+  // ==================== LAB PRO: CHATBOT ESPECIALISTA EM MANUTENÇÃO (IA MULTIMODAL) ====================
+    const LAB_AI_KEY_STORAGE = 'labtech_gemini_api_key';
+    let labAiHistory = [];
+
+    function labAiInjectUI() {
+      const malhasBtn = document.getElementById('labpro-btn-malhas');
+      const labTab = document.getElementById('bench-tab-labpro');
+      if (!malhasBtn || !labTab || document.getElementById('labpro-btn-ai')) return;
+
+      malhasBtn.insertAdjacentHTML('afterend', `
+        <button type="button" onclick="openLabProSub('ai')" id="labpro-btn-ai" class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-purple-500/40 text-purple-300 font-bold text-xs transition">🤖 Especialista IA</button>
+      `);
+
+      labTab.insertAdjacentHTML('beforeend', `
+        <div id="labpro-ai" class="hidden space-y-4">
+          <div class="glass-card rounded-2xl p-4 border border-purple-500/30 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <h4 class="font-bold text-purple-300 text-base">🤖 Especialista de Bancada IA (Microssoldagem & Esquemas)</h4>
+                <p class="text-xs text-slate-400">Tire dúvidas de diagnóstico, consumo na fonte assimétrica, condução reversa e malhas.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="lab-ai-key" type="password" placeholder="Cole sua API Key do Gemini..." class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-white text-xs w-52" />
+                <button type="button" onclick="labAiSaveKey()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">Salvar Chave</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <label class="flex items-center gap-2 text-amber-300 cursor-pointer">
+                <input id="lab-ai-use-board" type="checkbox" checked class="rounded" />
+                <span>Enviar automaticamente <strong>foto da placa + esquemático (PDF/Img) + pinos</strong> do Boardview PRO</span>
+              </label>
+              <button type="button" onclick="labAiClearChat()" class="text-slate-400 hover:text-rose-400 font-bold">🗑️ Limpar conversa</button>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <button type="button" onclick="labAiQuickPrompt('Aparelho com consumo total antes do power (curto na malha primária). Qual a sequência segura de testes?')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">⚡ Curto na primária</button>
+              <button type="button" onclick="labAiQuickPrompt('Aparelho liga mas fica sem imagem / sem backlight. O que medir primeiro no conector FPC?')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">💡 Sem Backlight / Imagem</button>
+              <button type="button" onclick="labAiQuickPrompt('Não carrega (consumo 0.00A ou travado em 0.45A no USB Charger). Como diagnosticar CI de carga / OVP?')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">🔋 Falha de Carga</button>
+              <button type="button" onclick="labAiQuickPrompt('Analise a foto da placa, o esquemático e os pinos que marquei no Boardview PRO e indique possíveis anomalias.')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold">🗺️ Analisar minha placa</button>
+            </div>
+
+            <div id="lab-ai-messages" class="h-[340px] overflow-y-auto p-3.5 rounded-xl bg-slateDark-950 border border-slate-800 space-y-3 text-xs">
+              <div class="p-3 rounded-xl bg-purple-500/10 border border-purple-500/25 text-slate-200">
+                <strong class="text-purple-300 block mb-1">🤖 Especialista LABTECH_MSI</strong>
+                Pronto para ajudar na bancada! Informe o modelo do aparelho, o sintoma, o consumo na fonte assimétrica ou carregue a placa no Boardview PRO e me pergunte.
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="lab-ai-input" type="text" onkeydown="if(event.key==='Enter') labAiSend()" placeholder="Ex: Moto G53 sem backlight, consumo normal..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-xs" />
+              <button type="button" id="lab-ai-send-btn" onclick="labAiSend()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs transition">Enviar ➤</button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      const savedKey = localStorage.getItem(LAB_AI_KEY_STORAGE);
+      if (savedKey) document.getElementById('lab-ai-key').value = savedKey;
+    }
+
+    const _origOpenLabProSub = openLabProSub;
+    openLabProSub = function(sub) {
+      labAiInjectUI();
+      _origOpenLabProSub(sub);
+      const aiPanel = document.getElementById('labpro-ai');
+      const aiBtn = document.getElementById('labpro-btn-ai');
+      if (aiPanel) aiPanel.classList.toggle('hidden', sub !== 'ai');
+      if (aiBtn) {
+        aiBtn.className = sub === 'ai'
+          ? 'px-3.5 py-2 rounded-xl bg-purple-500 text-slate-950 font-extrabold text-xs transition'
+          : 'px-3.5 py-2 rounded-xl bg-slateDark-800 border border-purple-500/40 text-purple-300 font-bold text-xs transition';
+      }
+      if (sub === 'ai') {
+        ['boardview', 'panicfull', 'adb', 'malhas'].forEach(s => {
+          document.getElementById(`labpro-${s}`)?.classList.add('hidden');
+        });
+      }
+    };
+
+    function labAiSaveKey() {
+      const val = (document.getElementById('lab-ai-key')?.value || '').trim();
+      if (!val) return alert('Cole uma API Key válida do Google AI Studio.');
+      localStorage.setItem(LAB_AI_KEY_STORAGE, val);
+      alert('Chave salva com segurança neste navegador!');
+    }
+
+    function labAiClearChat() {
+      labAiHistory = [];
+      const box = document.getElementById('lab-ai-messages');
+      if (box) box.innerHTML = '<div class="p-3 rounded-xl bg-purple-500/10 border border-purple-500/25 text-slate-200">Conversa limpa. Pode mandar o próximo defeito de bancada!</div>';
+    }
+
+    function labAiQuickPrompt(text) {
+      const inp = document.getElementById('lab-ai-input');
+      if (inp) { inp.value = text; labAiSend(); }
+    }
+
+    function labAiAppendMsg(role, text) {
+      const box = document.getElementById('lab-ai-messages');
+      if (!box) return;
+      const isUser = role === 'user';
+      const formatted = escapeHTML(text).replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      box.insertAdjacentHTML('beforeend', `
+        <div class="p-3 rounded-xl ${isUser ? 'bg-cyan-500/15 border-cyan-500/30 ml-8' : 'bg-purple-500/10 border-purple-500/25 mr-8'} border text-slate-200 leading-relaxed">
+          <strong class="${isUser ? 'text-cyan-300' : 'text-purple-300'} block mb-1">${isUser ? '👨‍🔧 Bancada' : '🤖 Especialista IA'}</strong>
+          <div>${formatted}</div>
+        </div>
+      `);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function labAiDataUrlToInline(dataUrl) {
+      const m = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
+      if (!m) return null;
+      return { inline_data: { mime_type: m[1], data: m[2] } };
+    }
+
+    async function labAiBlobUrlToInline(blobUrl) {
+      const res = await fetch(blobUrl);
+      const blob = await res.blob();
+      if (blob.size > 15 * 1024 * 1024) {
+        throw new Error('Esquemático maior que 15MB (use um PDF menor ou print da página do circuito).');
+      }
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+      return labAiDataUrlToInline(dataUrl);
+    }
+
+    async function labAiSend() {
+      const inp = document.getElementById('lab-ai-input');
+      const btn = document.getElementById('lab-ai-send-btn');
+      const msg = (inp?.value || '').trim();
+      if (!msg) return;
+
+      const apiKey = localStorage.getItem(LAB_AI_KEY_STORAGE) || (document.getElementById('lab-ai-key')?.value || '').trim();
+      if (!apiKey) {
+        alert('Cole e salve sua API Key gratuita do Google AI Studio (aistudio.google.com) no campo acima para ativar o Especialista IA.');
+        return;
+      }
+
+      inp.value = '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Lendo placa...'; }
+
+      const currentParts = [{ text: msg }];
+      const attachedLabels = [];
+      let boardContext = '';
+
+      if (document.getElementById('lab-ai-use-board')?.checked && typeof bvGetBoard === 'function') {
+        const b = bvGetBoard();
+        if (b) {
+          const pinsTxt = (b.pins || []).map((p, i) => `#${i + 1} ${p.label} | Condução Reversa: ${p.diode} | Cat: ${p.cat}`).join('\n');
+          boardContext = `\n[CONTEXTO DA PLACA ABERTA NO BOARDVIEW PRO]\nModelo: ${b.name}\nPinos mapeados:\n${pinsTxt || 'Nenhum pino marcado ainda.'}\n`;
+
+          if (b.img) {
+            const imgPart = labAiDataUrlToInline(b.img);
+            if (imgPart) { currentParts.push(imgPart); attachedLabels.push('📷 Foto da placa'); }
+          }
+
+          if (typeof bvState !== 'undefined' && bvState.schemUrl) {
+            try {
+              const schemPart = await labAiBlobUrlToInline(bvState.schemUrl);
+              if (schemPart) {
+                currentParts.push(schemPart);
+                attachedLabels.push(bvState.schemType === 'pdf' ? '📄 Esquemático PDF' : '🖼️ Esquemático Img');
+              }
+            } catch (e) {
+              attachedLabels.push('⚠️ ' + e.message);
+            }
+          }
+        }
+      }
+
+      const displayMsg = attachedLabels.length ? `${msg}\n\n[Anexos enviados: ${attachedLabels.join(' • ')}]` : msg;
+      labAiAppendMsg('user', displayMsg);
+
+      const systemPrompt = `Você é um engenheiro especialista sênior em manutenção de placas de smartphones (iPhone e Android), microsoldagem, leitura de esquemas elétricos, fonte assimétrica e condução reversa. Analise visualmente a foto da placa e o esquemático (PDF/imagem) enviados junto com a pergunta. Responda em português do Brasil, de forma direta e prática para bancada.${boardContext}`;
+
+      const payloadContents = [...labAiHistory.slice(-8), { role: 'user', parts: currentParts }];
+      labAiHistory.push({ role: 'user', parts: [{ text: msg }] });
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemPrompt }] },
+            contents: payloadContents
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || 'Não foi possível obter resposta da IA.';
+        labAiHistory.push({ role: 'model', parts: [{ text: reply }] });
+        labAiAppendMsg('model', reply);
+      } catch (err) {
+        labAiAppendMsg('model', 'Erro de conexão com a API: ' + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Enviar ➤'; }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(labAiInjectUI, 500);
+    });  
 // ==================== CRUZAMENTO INTELIGENTE: BASE DE DEFEITOS + OS SOLUCIONADAS ====================
     function labAiCollectSolvedCases(userMsg) {
       const stopWords = new Set(['com', 'sem', 'nao', 'não', 'para', 'que', 'uma', 'como', 'esta', 'está', 'placa', 'celular', 'aparelho', 'defeito', 'liga', 'fazer', 'ajuda']);
