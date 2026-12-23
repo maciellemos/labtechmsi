@@ -6486,14 +6486,32 @@ document.addEventListener('click', function(e) {
       if (!box) return;
       const isUser = role === 'user';
       const formatted = escapeHTML(text).replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      box.insertAdjacentHTML('beforeend', `
-        <div class="p-3 rounded-xl ${isUser ? 'bg-cyan-500/15 border-cyan-500/30 ml-8' : 'bg-purple-500/10 border-purple-500/25 mr-8'} border text-slate-200 leading-relaxed">
-          <strong class="${isUser ? 'text-cyan-300' : 'text-purple-300'} block mb-1">${isUser ? '👨‍🔧 Bancada' : '🤖 Especialista IA'}</strong>
-          <div>${formatted}</div>
-        </div>
-      `);
-      box.scrollTop = box.scrollHeight;
-    }
+      function labAiFormatMarkdown(text = '') {
+  const escaped = escapeHTML(String(text || ''));
+  return escaped
+    .replace(/^###\s+(.*)$/gm, '<h4 class="font-semibold text-amber-300 mt-3 mb-1">$1</h4>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')
+    .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-900 text-emerald-300 text-xs">$1</code>')
+    .replace(/^\s*[-*]\s+(.*)$/gm, '<li class="ml-4 list-disc">$1</li>')
+    .replace(/\n{2,}/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+function labAiAppendMsg(role, text) {
+  const box = document.getElementById('lab-ai-messages');
+  if (!box) return;
+  const isUser = role === 'user';
+  const formatted = isUser
+    ? escapeHTML(String(text || '')).replace(/\n/g, '<br>')
+    : labAiFormatMarkdown(text);
+  box.insertAdjacentHTML('beforeend', `
+    <div class="p-3 rounded-xl ${isUser ? 'bg-cyan-500/15 border-cyan-500/30 ml-8' : 'bg-purple-500/10 border-purple-500/25 mr-8'} border text-slate-200 leading-relaxed">
+      <strong class="${isUser ? 'text-cyan-300' : 'text-purple-300'} block mb-1">${isUser ? '🧑‍🔧 Bancada' : '🤖 Especialista IA'}</strong>
+      <div>${formatted}</div>
+    </div>
+  `);
+  box.scrollTop = box.scrollHeight;
+}
 
     function labAiDataUrlToInline(dataUrl) {
       const m = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
