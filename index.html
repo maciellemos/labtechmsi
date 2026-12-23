@@ -6441,7 +6441,8 @@ document.addEventListener('click', function(e) {
       `);
 
       const savedKey = localStorage.getItem(LAB_AI_KEY_STORAGE);
-      if (savedKey) document.getElementById('lab-ai-key').value = savedKey;
+      if (savedKey) document.getElementById('lab-ai-key').value = savedKey; 
+      labAiRenderPsuSim();
     }
 
     const _origOpenLabProSub = openLabProSub;
@@ -6479,14 +6480,116 @@ document.addEventListener('click', function(e) {
     function labAiQuickPrompt(text) {
       const inp = document.getElementById('lab-ai-input');
       if (inp) { inp.value = text; labAiSend(); }
-    }
+    const LAB_PSU_RULES = [
+  {
+    id: 'prim_short',
+    match: ({ phase, ma }) => phase === 'idle' && ma >= 30,
+    title: 'Fuga / Curto na Primária ou Carga',
+    protocol: [
+      '1. Desconectar bateria, flex de carga e periféricos; testar só a placa na fonte.',
+      '2. Medir condução reversa (ponta vermelha no GND) em V_BATT / V_BUS / entradas do PMIC.',
+      '3. Se houver baixa impedância, limitar tensão/corrente com critério e localizar aquecimento (câmara térmica / breu).'
+    ]
+  },
+  {
+    id: 'drop_zero',
+    match: ({ behavior }) => behavior === 'drop_zero',
+    title: 'Queda a 0 mA / Desarme Pós-Power',
+    protocol: [
+      '1. Confirmar se o botão Power cai a 0V ao pressionar e se há rails secundários a subir.',
+      '2. Isolar ecrã, câmaras e sub-placa; testar curto em capacitores junto ao PMIC / IF-PMIC.',
+      '3. Só considerar retrabalho BGA/CPU/memória após descartar fuga secundária e malhas abertas.'
+    ]
+  },
+  {
+    id: 'stuck_mid',
+    match: ({ phase, ma, behavior }) => phase === 'boot' && ma >= 60 && ma <= 450 && behavior !== 'drop_zero',
+    title: 'Travamento em Faixa Intermediária (Sem Boot)',
+    protocol: [
+      '1. Conferir alimentação de memória/CPU, linhas de clock e detecção USB/PC.',
+      '2. Cruzar com o boardview/esquema do PDF anexado para validar habilitações (EN) e LDOs.',
+      '3. Em placas sanduíche, validar pads/interposer antes de aplicar calor.'
+    ]
+  },
+  {
+    id: 'boot_loop',
+    match: ({ behavior }) => behavior === 'loop',
+    title: 'Ciclo / Reinício Contínuo',
+    protocol: [
+      '1. Testar com bateria saudável conhecida para descartar queda de tensão sob pico.',
+      '2. Medir linhas de sense/temperatura (NTC) e protecção de linha.',
+      '3. Checar logs/recuperação via cabo antes de remover CIs.'
+    ]
+  }
+];
 
-    function labAiAppendMsg(role, text) {
-      const box = document.getElementById('lab-ai-messages');
-      if (!box) return;
-      const isUser = role === 'user';
-      const formatted = escapeHTML(text).replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      function labAiFormatMarkdown(text = '') {
+function labAiRenderPsuSim() {
+  const host = document.getElementById('lab-ai-messages')?.parentElement;
+  if (!host || document.getElementById('lab-psu-sim')) return;
+
+  const box = document.createElement('div');
+  box.id = 'lab-psu-sim';
+  box.className = 'mb-3 p-3 rounded-xl bg-slate-900/80 border border-slate-700/70 text-xs text-slate-200 space-y-2';
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <strong class="text-amber-300">⚡ Simulador de Fonte & Protocolo de Inicialização</strong>
+      <div class="flex gap-2">
+        <button type="button" id="psu-run-btn" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Simular</button>
+        <button type="button" id="psu-to-ai-btn" class="px-3 py-1 rounded-lg bg-purple-600/40 border border-purple-400/40 text-purple-100 font-semibold">Mandar p/ IA</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <select id="psu-phase" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700">
+        <option value="idle">Repouso / USB</option>
+        <option value="boot">Ao apertar Power</option>
+      </select>
+      <input id="psu-ma" type="number" min="0" placeholder="Corrente (mA)" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700">
+      <input id="psu-v" type="number" step="0.1" value="4.2" placeholder="Tensão (V)" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700">
+      <select id="psu-behavior" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700">
+        <option value="stuck">Trava / Estático</option>
+        <option value="drop_zero">Cai a 0 mA</option>
+        <option value="loop">Reinicia / Oscila</option>
+      </select>
+    </div>
+    <div id="psu-result" class="text-slate-300 leading-relaxed">Informe mA e comportamento para gerar o protocolo.</div>
+  `;
+
+  const inputRow = document.getElementById('lab-ai-input')?.parentElement;
+  if (inputRow && inputRow.parentElement === host) {
+    host.insertBefore(box, inputRow);
+  } else {
+    host.appendChild(box);
+  }
+
+  const getReport = () => {
+    const phase = document.getElementById('psu-phase').value;
+    const ma = Number(document.getElementById('psu-ma').value || 0);
+    const v = Number(document.getElementById('psu-v').value || 4.2);
+    const behavior = document.getElementById('psu-behavior').value;
+    const rule = LAB_PSU_RULES.find(r => r.match({ phase, ma, v, behavior })) || {
+      title: 'Triagem Inicial / Consumo Atípico',
+      protocol: [
+        '1. Confirmar medição em condução reversa nas malhas primárias e secundárias principais.',
+        '2. Comparar com placa boa ou referência do boardview/PDF antes de injetar tensão.'
+      ]
+    };
+    return `Fonte ${v}V | ${phase === 'idle' ? 'Repouso/USB' : 'Pós-Power'} | ${ma} mA (${behavior}) → ${rule.title}:\n${rule.protocol.join('\n')}`;
+  };
+
+  document.getElementById('psu-run-btn').onclick = () => {
+    document.getElementById('psu-result').innerText = getReport();
+  };
+  document.getElementById('psu-to-ai-btn').onclick = () => {
+    const inp = document.getElementById('lab-ai-input');
+    if (!inp) return;
+    const report = getReport();
+    inp.value = `${inp.value ? inp.value + ' | ' : ''}${report}`;
+    if (typeof labAiSend === 'function') labAiSend();
+  };
+}
+    
+
+function labAiFormatMarkdown(text = '') {
   const escaped = escapeHTML(String(text || ''));
   return escaped
     .replace(/^###\s+(.*)$/gm, '<h4 class="font-semibold text-amber-300 mt-3 mb-1">$1</h4>')
