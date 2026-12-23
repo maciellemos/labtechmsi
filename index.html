@@ -28,7 +28,7 @@
         }
       }
     };
-  
+  </script>
   <style>
     body { background-color:#060911; color:#f1f5f9; font-family:'Inter', system-ui, -apple-system, sans-serif; }
     .glass-card { background:rgba(18,26,46,.72); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(56,189,248,.14); }
@@ -6383,6 +6383,110 @@ document.addEventListener('click', function(e) {
     document.addEventListener('DOMContentLoaded', () => {
       setTimeout(bvInjectResetBtn, 400);
     });
+// ==================== CRUZAMENTO INTELIGENTE: BASE DE DEFEITOS + OS SOLUCIONADAS ====================
+    function labAiCollectSolvedCases(userMsg) {
+      const stopWords = new Set(['com', 'sem', 'nao', 'não', 'para', 'que', 'uma', 'como', 'esta', 'está', 'placa', 'celular', 'aparelho', 'defeito', 'liga', 'fazer', 'ajuda']);
+      const tokens = (userMsg || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .split(/[^a-z0-9_]+/)
+        .filter(w => w.length >= 3 && !stopWords.has(w));
+
+      const pool = [];
+
+      // 1. Puxa das Ordens de Serviço já solucionadas / concluídas (cachedOrders)
+      if (Array.isArray(window.cachedOrders)) {
+        window.cachedOrders.forEach(o => {
+          const st = String(o.status || '').toLowerCase();
+          const solucao = o.solution || o.solucao || o.laudo || o.observacoes || o.notes || '';
+          const defeito = o.defect || o.defeito || o.problem || o.problema || '';
+          const modelo = o.device || o.model || o.aparelho || o.modelo || '';
+          if (solucao || st.includes('pronto') || st.includes('entregue') || st.includes('conclu') || st.includes('solucion')) {
+            pool.push({
+              origem: `OS #${o.id || ''}`,
+              modelo,
+              sintoma: defeito,
+              solucao: solucao || `Status: ${o.status}`
+            });
+          }
+        });
+      }
+
+      // 2. Puxa da Base de Defeitos em memória (se existir array global)
+      const defectArrays = [window.cachedDefects, window.defectsDB, window.baseDefeitos, window.cachedFaults].filter(Array.isArray);
+      defectArrays.forEach(arr => {
+        arr.forEach(d => {
+          pool.push({
+            origem: 'Base de Defeitos',
+            modelo: d.model || d.modelo || d.device || d.brand || '',
+            sintoma: d.symptom || d.sintoma || d.defect || d.defeito || d.title || '',
+            solucao: d.solution || d.solucao || d.fix || d.reparo || d.description || ''
+          });
+        });
+      });
+
+      // 3. Fallback: lê os cards visíveis na aba "Base de Defeitos" no HTML
+      if (!defectArrays.length) {
+        document.querySelectorAll('[id*="defect"] .glass-card, [id*="defeito"] .glass-card').forEach(card => {
+          const txt = (card.innerText || '').replace(/\s+/g, ' ').trim();
+          if (txt.length > 20) {
+            pool.push({ origem: 'Base de Defeitos', modelo: '', sintoma: txt.slice(0, 140), solucao: txt });
+          }
+        });
+      }
+
+      if (!tokens.length || !pool.length) return [];
+
+      // Pontua relevância pelo número de palavras-chave em comum
+      return pool
+        .map(item => {
+          const hay = `${item.modelo} ${item.sintoma} ${item.solucao}`
+            .toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const score = tokens.reduce((acc, t) => acc + (hay.includes(t) ? 1 : 0), 0);
+          return { ...item, score };
+        })
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4);
+    }
+
+    // Intercepta o envio do Especialista IA para cruzar com a Base de Defeitos e OS
+    const _prevLabAiSend = labAiSend;
+    labAiSend = async function() {
+      const inp = document.getElementById('lab-ai-input');
+      const rawMsg = (inp?.value || '').trim();
+      if (!rawMsg) return _prevLabAiSend();
+
+      const matches = labAiCollectSolvedCases(rawMsg);
+      if (matches.length) {
+        const box = document.getElementById('lab-ai-messages');
+        if (box) {
+          box.insertAdjacentHTML('beforeend', `
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-xs text-slate-200 space-y-1.5">
+              <strong class="text-emerald-300 block">⚡ ${matches.length} caso(s) parecido(s) já solucionado(s) na sua bancada:</strong>
+              ${matches.map(m => `
+                <div class="p-2 rounded-lg bg-slateDark-950/90 border border-slate-800">
+                  <span class="text-amber-300 font-bold">[${escapeHTML(m.origem)}] ${escapeHTML(m.modelo)}</span>
+                  <div class="text-slate-300 mt-0.5"><strong>Sintoma:</strong> ${escapeHTML(m.sintoma)}</div>
+                  <div class="text-emerald-300 mt-0.5"><strong>Solução registrada:</strong> ${escapeHTML(m.solucao)}</div>
+                </div>
+              `).join('')}
+            </div>
+          `);
+          box.scrollTop = box.scrollHeight;
+        }
+
+        // Injeta os casos encontrados na pergunta enviada à IA para ela cruzar as soluções
+        const resumoHistorico = matches.map((m, i) =>
+          `${i + 1}) [${m.origem}] Modelo: ${m.modelo} | Sintoma: ${m.sintoma} | Solução anterior: ${m.solucao}`
+        ).join('\n');
+
+        inp.value = `${rawMsg}\n\n[HISTÓRICO DA MINHA BANCADA — CRUZE COM ESTAS SOLUÇÕES ANTERIORES SE FOREM COMPATÍVEIS]:\n${resumoHistorico}`;
+      }
+
+      return _prevLabAiSend();
+    };
   </script>
 </body>
 </html>
