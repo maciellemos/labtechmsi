@@ -579,6 +579,133 @@
       <button type="button" onclick="selectSector('reparos')"     class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">🔧 Reparos & Checklists</button>
       <button type="button" onclick="selectSector('gestao')"      class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">💼 Gestão & Financeiro</button>
     </div>
+    <!-- ==================== ABA: LAB PRO (BOARDVIEW PRO + PANICFULL + ADB + MALHAS) ==================== -->
+    <div id="bench-tab-labpro" class="bench-tab-content hidden space-y-6">
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        <button type="button" onclick="openLabProSub('boardview')" id="labpro-btn-boardview" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs transition">🗺️ Boardview PRO</button>
+        <button type="button" onclick="openLabProSub('panicfull')" id="labpro-btn-panicfull" class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-rose-500/30 text-rose-300 font-bold text-xs transition">🍎 Analisador PanicFull</button>
+        <button type="button" onclick="openLabProSub('adb')"       id="labpro-btn-adb"       class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-emerald-500/30 text-emerald-300 font-bold text-xs transition">🤖 Bancada ADB / USB</button>
+        <button type="button" onclick="openLabProSub('malhas')"    id="labpro-btn-malhas"    class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-cyan-500/30 text-cyan-300 font-bold text-xs transition">🔌 Tradutor de Malhas</button>
+      </div>
+
+      <!-- 1. BOARDVIEW PRO -->
+      <div id="labpro-boardview" class="space-y-4">
+        <div class="glass-card rounded-2xl p-3.5 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="bv-board-select" onchange="bvSelectBoard(this.value)" class="px-3 py-2 rounded-xl bg-slateDark-950 border border-amber-500/40 text-amber-300 font-bold text-xs">
+              <option value="default">📱 Placa Padrão</option>
+            </select>
+            <button type="button" onclick="bvCreateNewBoard()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">+ Placa</button>
+            <label class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer transition">
+              📷 Foto Placa
+              <input type="file" id="bv-file-input" accept="image/*" class="hidden" onchange="bvLoadImage(event)" />
+            </label>
+            <label class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs cursor-pointer transition">
+              📄 Esquemático (PDF/Img)
+              <input type="file" id="bv-schem-input" accept="application/pdf,image/*" class="hidden" onchange="bvLoadSchematic(event)" />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="bvZoom(0.2)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">🔍 +</button>
+            <button type="button" onclick="bvZoom(-0.2)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">🔍 -</button>
+            <button type="button" onclick="bvRotate()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">↻ 90°</button>
+            <button type="button" onclick="bvMirror()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">⇄ Espelhar</button>
+            <button type="button" onclick="bvResetView()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold">Ajustar</button>
+            <button type="button" id="bv-edit-toggle" onclick="bvToggleEditMode()" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-bold">✏️ Marcar: OFF</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <input id="bv-search-pin" type="text" oninput="bvRenderPins()" placeholder="🔎 Buscar componente ou malha (ex: U1401, VPH_PWR, LED_A)..." class="flex-1 min-w-[240px] px-3.5 py-2 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-xs" />
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="bvToggleSplitView()" id="bv-split-btn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs font-bold">◫ Tela Dividida: ON</button>
+            <button type="button" onclick="bvOpenSchematicPopup()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-purple-300 text-xs font-bold">↗ Outra Janela</button>
+          </div>
+        </div>
+
+        <div id="bv-workspace-grid" class="grid lg:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-3 border border-slate-800 overflow-hidden relative min-h-[460px] flex items-center justify-center bg-slateDark-950">
+            <span id="bv-zoom-badge" class="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-lg bg-black/80 border border-slate-700 text-[11px] font-mono text-amber-300">Zoom 100%</span>
+            <div id="bv-stage" onclick="bvHandleClick(event)" class="relative inline-block transition-transform duration-150 origin-center cursor-crosshair">
+              <img id="bv-img" src="" alt="Foto da Placa" class="max-h-[420px] rounded-lg hidden select-none pointer-events-none" />
+              <div id="bv-pins-layer" class="absolute inset-0"></div>
+            </div>
+            <p id="bv-placeholder" class="text-slate-500 text-xs text-center px-6">Clique em <strong>📷 Foto Placa</strong> para carregar a imagem da placa e ative <strong>✏️ Marcar</strong> para mapear pinos e medições.</p>
+
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center gap-1 px-2.5 py-1.5 rounded-full bg-black/85 border border-slate-700/90 backdrop-blur-md text-[10px] font-bold">
+              <button type="button" onclick="bvFilterLayer('todas')" class="bv-layer-btn px-2.5 py-1 rounded-full bg-amber-500 text-slate-950">Todas</button>
+              <button type="button" onclick="bvFilterLayer('power')" class="bv-layer-btn px-2.5 py-1 rounded-full text-rose-400 hover:bg-slate-800">● Alimentação</button>
+              <button type="button" onclick="bvFilterLayer('i2c')"   class="bv-layer-btn px-2.5 py-1 rounded-full text-cyan-400 hover:bg-slate-800">● I2C / Dados</button>
+              <button type="button" onclick="bvFilterLayer('bl')"    class="bv-layer-btn px-2.5 py-1 rounded-full text-amber-300 hover:bg-slate-800">● Backlight</button>
+              <button type="button" onclick="bvFilterLayer('short')" class="bv-layer-btn px-2.5 py-1 rounded-full text-purple-400 hover:bg-slate-800">● Curto / Defeito</button>
+            </div>
+          </div>
+
+          <div id="bv-right-pane" class="space-y-4">
+            <div class="glass-card rounded-2xl p-3 border border-purple-500/25 bg-slateDark-950 h-[250px] flex items-center justify-center overflow-hidden relative">
+              <iframe id="bv-schem-pdf" src="" class="hidden w-full h-full rounded-lg"></iframe>
+              <img id="bv-schem-img" src="" alt="Esquemático" class="hidden max-h-full max-w-full object-contain rounded-lg" />
+              <p id="bv-schem-placeholder" class="text-slate-500 text-xs text-center px-4">Clique em <strong>📄 Esquemático (PDF/Img)</strong> para abrir o esquema elétrico lado a lado com a placa.</p>
+            </div>
+            <div class="glass-card rounded-2xl p-4 border border-slate-800 space-y-2.5 max-h-[195px] overflow-y-auto">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-amber-300 text-xs uppercase tracking-wider">📋 Medições em Condução Reversa</h4>
+                <span id="bv-pins-count" class="text-[11px] text-slate-400">0 pontos</span>
+              </div>
+              <div id="bv-pins-list" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ANALISADOR PANICFULL -->
+      <div id="labpro-panicfull" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-5 border border-rose-500/25 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h4 class="font-bold text-rose-300 text-base">🍎 Analisador Automático de Log Panic-Full (iOS)</h4>
+              <p class="text-xs text-slate-400">Cole o log do iPhone para identificar reinícios de 3 minutos, sensores térmicos, I2C ou NAND.</p>
+            </div>
+            <button type="button" onclick="loadSamplePanic()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Carregar Exemplo</button>
+          </div>
+          <textarea id="panic-input" rows="6" placeholder="Cole aqui o texto do arquivo panic-full-XXXX.ips do iPhone..." class="w-full p-3 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-200 text-xs font-mono"></textarea>
+          <button type="button" onclick="analyzePanicFull()" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-extrabold text-xs transition">🔎 Analisar Causa Provável</button>
+          <div id="panic-result" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- 3. BANCADA ADB / USB -->
+      <div id="labpro-adb" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-5 border border-emerald-500/25 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h4 class="font-bold text-emerald-300 text-base">🤖 Bancada ADB & Diagnóstico USB (Android)</h4>
+              <p class="text-xs text-slate-400">Detecte aparelhos via WebUSB (Chrome/Edge) ou copie comandos técnicos de 1 clique.</p>
+            </div>
+            <button type="button" onclick="detectWebUSBDevice()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">🔌 Detectar Dispositivo USB</button>
+          </div>
+          <div id="adb-usb-status" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 text-xs text-slate-300">Nenhum dispositivo conectado via WebUSB.</div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+            <button type="button" onclick="copyAdbCmd('adb shell dumpsys battery', 'Saúde e temperatura da bateria')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-emerald-500/50 text-left transition"><strong class="text-emerald-300 block">🔋 Saúde da Bateria</strong><span class="text-slate-400">dumpsys battery</span></button>
+            <button type="button" onclick="copyAdbCmd('adb shell pm list packages -3', 'Listar apps instalados')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-emerald-500/50 text-left transition"><strong class="text-emerald-300 block">🛡️ Varredura Adware / Bets</strong><span class="text-slate-400">pm list packages -3</span></button>
+            <button type="button" onclick="copyAdbCmd('adb shell settings put global private_dns_mode hostname && adb shell settings put global private_dns_specifier dns.adguard.com', 'Blindagem DNS AdGuard')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-emerald-500/50 text-left transition"><strong class="text-emerald-300 block">🧱 Blindagem DNS (AdGuard)</strong><span class="text-slate-400">Bloqueio de anúncios/malware</span></button>
+            <button type="button" onclick="copyAdbCmd('adb reboot recovery', 'Reiniciar em Modo Recovery')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-emerald-500/50 text-left transition"><strong class="text-cyan-300 block">⚙️ Modo Recovery</strong><span class="text-slate-400">adb reboot recovery</span></button>
+            <button type="button" onclick="copyAdbCmd('adb reboot bootloader', 'Reiniciar em Fastboot / Bootloader')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-emerald-500/50 text-left transition"><strong class="text-cyan-300 block">⚡ Modo Fastboot</strong><span class="text-slate-400">adb reboot bootloader</span></button>
+            <button type="button" onclick="copyAdbCmd('adb shell pm uninstall -k --user 0 NOME_DO_PACOTE', 'Remover bloatware sem root')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-emerald-500/50 text-left transition"><strong class="text-rose-300 block">🗑️ Remover Bloatware</strong><span class="text-slate-400">uninstall --user 0</span></button>
+          </div>
+          <div id="adb-console-log" class="p-3 rounded-xl bg-black/70 border border-slate-800 font-mono text-[11px] text-emerald-400 min-h-[60px]">Console ADB pronto. Clique em qualquer ação acima para copiar o comando.</div>
+        </div>
+      </div>
+
+      <!-- 4. TRADUTOR DE MALHAS -->
+      <div id="labpro-malhas" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-5 border border-cyan-500/25 space-y-3">
+          <h4 class="font-bold text-cyan-300 text-base">🔌 Tradutor Rápido de Malhas & Siglas de Esquema</h4>
+          <input id="malha-search" type="text" oninput="renderMalhas()" placeholder="Digite a sigla (ex: VPH_PWR, PP_VDD_MAIN, I2C, LED_A, VBUS, MIPI)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-xs" />
+          <div id="malhas-list" class="grid sm:grid-cols-2 gap-2.5 text-xs"></div>
+        </div>
+      </div>
+    </div>
 <!-- ==================== ABA PDV EXPRESS (BALCÃO UNIFICADO) ==================== -->
 <div id="bench-tab-pdv" class="bench-tab-content hidden space-y-6">
   <div class="grid lg:grid-cols-12 gap-6">
