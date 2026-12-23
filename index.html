@@ -6563,18 +6563,9 @@ document.addEventListener('click', function(e) {
       const displayMsg = attachedLabels.length ? `${msg}\n\n[Anexos enviados: ${attachedLabels.join(' • ')}]` : msg;
       labAiAppendMsg('user', displayMsg);
 
-     apiKey = (
+apiKey = (
+  localStorage.getItem(LAB_AI_KEY_STORAGE) ||
   document.getElementById('lab-ai-key')?.value ||
-  localStorage.getItem(LAB_AI_KEY_STORAGE) ||
-  ''
-).trim();
-
-if (!apiKey) {
-  labAiAppendMsg('model', 'Cola uma API Key válida do Gemini e clica em Salvar Chave.');
-  if (btn) { btn.disabled = false; btn.textContent = 'Enviar ➤'; }
-  return;
-}
-  localStorage.getItem(LAB_AI_KEY_STORAGE) ||
   ''
 ).trim();
 
