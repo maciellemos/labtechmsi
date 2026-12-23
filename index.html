@@ -566,6 +566,7 @@
       <button type="button" id="tab-btn-investments" onclick="switchBenchTab('investments')" class="bench-tab-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">🚀 Investimentos & Metas</button>
       <button type="button" id="tab-btn-suppliers"   onclick="switchBenchTab('suppliers')"   class="bench-tab-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">🏪 Fornecedores & Cotação</button>
     <button type="button" id="tab-btn-pdv" onclick="switchBenchTab('pdv')" class="bench-tab-btn px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-extrabold text-xs transition">⚡ PDV Express</button>
+   <button type="button" id="tab-btn-labpro" onclick="switchBenchTab('labpro')" class="bench-tab-btn px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/50 text-cyan-300 font-extrabold text-xs transition">🔬 Lab PRO (Boardview • PanicFull • ADB)</button>
     </div>
 
     <!-- BARRA DE SETORES -->
@@ -2662,8 +2663,7 @@ let currentBannerIdx = 0;
       alert('Chave PIX atualizada com sucesso!');
     }
 
-    const ALL_BENCH_TABS = ['overview', 'orders', 'trade', 'knowledge', 'techlab', 'finance', 'catalog', 'returns', 'drive', 'courses', 'ailab', 'checklists', 'investments', 'suppliers'];
-
+    const ALL_BENCH_TABS = ['overview', 'orders', 'trade', 'knowledge', 'techlab', 'finance', 'catalog', 'returns', 'drive', 'courses', 'ailab', 'checklists', 'investments', 'suppliers', 'labpro'];
     function switchBenchTab(tab) {
       ALL_BENCH_TABS.forEach(t => {
         const panel = document.getElementById(`bench-tab-${t}`);
@@ -5675,6 +5675,330 @@ document.addEventListener('click', function(e) {
   }
 });    
             
+ // ==================== LAB PRO: BOARDVIEW PRO + PANICFULL + ADB + MALHAS ====================
+    function openLabProSub(sub) {
+      const subs = ['boardview', 'panicfull', 'adb', 'malhas'];
+      subs.forEach(s => {
+        const panel = document.getElementById(`labpro-${s}`);
+        const btn = document.getElementById(`labpro-btn-${s}`);
+        if (panel) panel.classList.toggle('hidden', s !== sub);
+        if (btn) {
+          btn.className = s === sub
+            ? 'px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs transition'
+            : 'px-3.5 py-2 rounded-xl bg-slateDark-800 border border-slate-700 text-slate-300 font-bold text-xs transition';
+        }
+      });
+      if (sub === 'malhas') renderMalhas();
+      if (sub === 'boardview') bvInit();
+    }
+
+    // --- 1. BOARDVIEW PRO ---
+    const BV_STORAGE_KEY = 'labtech_bv_boards_v2';
+    let bvBoards = [];
+    let bvCurrentBoardId = 'default';
+    let bvState = { zoom: 1, rot: 0, mirror: false, edit: false, layer: 'todas', split: true, schemUrl: '', schemType: '' };
+
+    function bvLoadStorage() {
+      try {
+        const raw = localStorage.getItem(BV_STORAGE_KEY);
+        bvBoards = raw ? JSON.parse(raw) : [];
+      } catch { bvBoards = []; }
+      if (!bvBoards.length) {
+        bvBoards = [{ id: 'default', name: '📱 Placa Padrão', img: '', pins: [] }];
+      }
+    }
+
+    function bvSaveStorage() {
+      try { localStorage.setItem(BV_STORAGE_KEY, JSON.stringify(bvBoards)); } catch (e) { console.warn('LocalStorage cheio:', e); }
+    }
+
+    function bvGetBoard() {
+      return bvBoards.find(b => b.id === bvCurrentBoardId) || bvBoards[0];
+    }
+
+    function bvRenderBoardSelect() {
+      const sel = document.getElementById('bv-board-select');
+      if (!sel) return;
+      sel.innerHTML = bvBoards.map(b => `<option value="${escapeHTML(b.id)}">${escapeHTML(b.name)}</option>`).join('');
+      sel.value = bvCurrentBoardId;
+    }
+
+    function bvInit() {
+      bvLoadStorage();
+      bvRenderBoardSelect();
+      bvApplyBoardToUI();
+    }
+
+    function bvSelectBoard(id) {
+      bvCurrentBoardId = id;
+      bvResetView();
+      bvApplyBoardToUI();
+    }
+
+    function bvCreateNewBoard() {
+      const name = prompt('Nome da nova placa (ex: iPhone XR, Moto G53, Samsung A14):');
+      if (!name || !name.trim()) return;
+      const newBoard = { id: 'brd_' + Date.now(), name: '📱 ' + name.trim(), img: '', pins: [] };
+      bvBoards.push(newBoard);
+      bvCurrentBoardId = newBoard.id;
+      bvSaveStorage();
+      bvRenderBoardSelect();
+      bvResetView();
+      bvApplyBoardToUI();
+    }
+
+    function bvApplyBoardToUI() {
+      const board = bvGetBoard();
+      const imgEl = document.getElementById('bv-img');
+      const phEl = document.getElementById('bv-placeholder');
+      if (board && board.img && imgEl && phEl) {
+        imgEl.src = board.img;
+        imgEl.classList.remove('hidden');
+        phEl.classList.add('hidden');
+      } else if (imgEl && phEl) {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        phEl.classList.remove('hidden');
+      }
+      bvRenderPins();
+    }
+
+    function bvLoadImage(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const board = bvGetBoard();
+        board.img = ev.target.result;
+        bvSaveStorage();
+        bvApplyBoardToUI();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function bvLoadSchematic(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      bvState.schemUrl = url;
+      bvState.schemType = file.type.includes('pdf') ? 'pdf' : 'img';
+      const pdfEl = document.getElementById('bv-schem-pdf');
+      const imgEl = document.getElementById('bv-schem-img');
+      const phEl = document.getElementById('bv-schem-placeholder');
+      if (phEl) phEl.classList.add('hidden');
+      if (bvState.schemType === 'pdf') {
+        if (imgEl) imgEl.classList.add('hidden');
+        if (pdfEl) { pdfEl.src = url; pdfEl.classList.remove('hidden'); }
+      } else {
+        if (pdfEl) pdfEl.classList.add('hidden');
+        if (imgEl) { imgEl.src = url; imgEl.classList.remove('hidden'); }
+      }
+    }
+
+    function bvOpenSchematicPopup() {
+      if (!bvState.schemUrl) return alert('Carregue primeiro um Esquemático (PDF ou Imagem).');
+      window.open(bvState.schemUrl, '_blank', 'width=960,height=720');
+    }
+
+    function bvToggleSplitView() {
+      bvState.split = !bvState.split;
+      const grid = document.getElementById('bv-workspace-grid');
+      const right = document.getElementById('bv-right-pane');
+      const btn = document.getElementById('bv-split-btn');
+      if (grid) grid.className = bvState.split ? 'grid lg:grid-cols-2 gap-4' : 'grid grid-cols-1 gap-4';
+      if (right) right.classList.toggle('hidden', !bvState.split);
+      if (btn) btn.textContent = `◫ Tela Dividida: ${bvState.split ? 'ON' : 'OFF'}`;
+    }
+
+    function bvUpdateTransform() {
+      const stage = document.getElementById('bv-stage');
+      const badge = document.getElementById('bv-zoom-badge');
+      if (stage) {
+        stage.style.transform = `scale(${bvState.zoom}) rotate(${bvState.rot}deg) scaleX(${bvState.mirror ? -1 : 1})`;
+      }
+      if (badge) badge.textContent = `Zoom ${Math.round(bvState.zoom * 100)}%`;
+    }
+
+    function bvZoom(delta) {
+      bvState.zoom = Math.max(0.4, Math.min(4, +(bvState.zoom + delta).toFixed(2)));
+      bvUpdateTransform();
+    }
+
+    function bvRotate() {
+      bvState.rot = (bvState.rot + 90) % 360;
+      bvUpdateTransform();
+    }
+
+    function bvMirror() {
+      bvState.mirror = !bvState.mirror;
+      bvUpdateTransform();
+    }
+
+    function bvResetView() {
+      bvState.zoom = 1; bvState.rot = 0; bvState.mirror = false;
+      bvUpdateTransform();
+    }
+
+    function bvToggleEditMode() {
+      bvState.edit = !bvState.edit;
+      const btn = document.getElementById('bv-edit-toggle');
+      if (btn) {
+        btn.textContent = `✏️ Marcar: ${bvState.edit ? 'ON' : 'OFF'}`;
+        btn.className = bvState.edit
+          ? 'px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold'
+          : 'px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-bold';
+      }
+    }
+
+    function bvFilterLayer(layer) {
+      bvState.layer = layer;
+      document.querySelectorAll('.bv-layer-btn').forEach(btn => {
+        const active = (btn.getAttribute('onclick') || '').includes(`'${layer}'`);
+        btn.classList.toggle('bg-amber-500', active);
+        btn.classList.toggle('text-slate-950', active);
+      });
+      bvRenderPins();
+    }
+
+    function bvHandleClick(e) {
+      if (!bvState.edit) return;
+      const img = document.getElementById('bv-img');
+      if (!img || img.classList.contains('hidden')) return alert('Carregue primeiro a foto da placa.');
+      const rect = img.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      const label = prompt('Componente / Malha (ex: U1401 • PP_VDD_MAIN):');
+      if (!label) return;
+      const diode = prompt('Medição em Condução Reversa (ex: 380mV ou OL):', '380mV') || '-';
+      const cat = prompt('Categoria: power | i2c | bl | short', 'power') || 'power';
+      const board = bvGetBoard();
+      board.pins.push({ id: Date.now(), x, y, label: label.trim(), diode: diode.trim(), cat: cat.trim().toLowerCase() });
+      bvSaveStorage();
+      bvRenderPins();
+    }
+
+    function bvDeletePin(pinId) {
+      const board = bvGetBoard();
+      board.pins = board.pins.filter(p => p.id !== pinId);
+      bvSaveStorage();
+      bvRenderPins();
+    }
+
+    function bvRenderPins() {
+      const board = bvGetBoard();
+      const layerEl = document.getElementById('bv-pins-layer');
+      const listEl = document.getElementById('bv-pins-list');
+      const countEl = document.getElementById('bv-pins-count');
+      if (!board || !layerEl || !listEl) return;
+
+      const q = (document.getElementById('bv-search-pin')?.value || '').toLowerCase().trim();
+      const colors = { power: 'bg-rose-500', i2c: 'bg-cyan-400', bl: 'bg-amber-400', short: 'bg-purple-500' };
+
+      const filtered = (board.pins || []).filter(p => {
+        const matchLayer = bvState.layer === 'todas' || p.cat === bvState.layer;
+        const matchQ = !q || `${p.label} ${p.diode} ${p.cat}`.toLowerCase().includes(q);
+        return matchLayer && matchQ;
+      });
+
+      if (countEl) countEl.textContent = `${filtered.length} ponto(s)`;
+
+      layerEl.innerHTML = filtered.map((p, idx) => `
+        <div title="${escapeHTML(p.label)} (${escapeHTML(p.diode)})"
+             style="left:${p.x}%; top:${p.y}%;"
+             class="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full ${colors[p.cat] || 'bg-amber-400'} text-slate-950 font-black text-[10px] flex items-center justify-center shadow-lg border border-white cursor-pointer">
+          ${idx + 1}
+        </div>
+      `).join('');
+
+      listEl.innerHTML = filtered.map((p, idx) => `
+        <div class="flex items-center justify-between p-2 rounded-lg bg-slateDark-950 border border-slate-800">
+          <div>
+            <span class="font-bold text-amber-300">#${idx + 1} ${escapeHTML(p.label)}</span>
+            <span class="ml-2 px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono">${escapeHTML(p.diode)}</span>
+          </div>
+          <button type="button" onclick="bvDeletePin(${p.id})" class="text-slate-500 hover:text-rose-400 font-bold">✕</button>
+        </div>
+      `).join('') || '<p class="text-slate-500">Nenhum ponto mapeado ainda. Ative ✏️ Marcar e clique na placa.</p>';
+    }
+
+    // --- 2. ANALISADOR PANICFULL (iOS) ---
+    function loadSamplePanic() {
+      const ta = document.getElementById('panic-input');
+      if (ta) ta.value = 'panic(cpu 0 caller 0xfffffff01a2b3c4d): userspace watchdog timeout: no successful checkins from thermalmonitord in 180 seconds. Missing sensor(s): prs0, TG0B';
+    }
+
+    function analyzePanicFull() {
+      const raw = (document.getElementById('panic-input')?.value || '').toLowerCase();
+      const out = document.getElementById('panic-result');
+      if (!out) return;
+      if (!raw.trim()) { out.innerHTML = '<p class="text-amber-300">Cole um log Panic-Full primeiro.</p>'; return; }
+
+      const rules = [
+        { k: 'prs0', title: 'Sensor Barométrico / Flex de Carga (prs0)', desc: 'Causa clássica de reinício a cada 3 minutos. Teste outro flex do conector de carga original.' },
+        { k: 'mic1', title: 'Microfone 1 / Flex de Carga (mic1)', desc: 'Falha na linha I2C do flex de carga. Substitua o flex de carga ou verifique oxidação no FPC.' },
+        { k: 'mic2', title: 'Microfone 2 / Flex Power (mic2)', desc: 'Falha no flex do botão Power / Flash. Teste desconectando o flex Power.' },
+        { k: 'tg0b', title: 'Sensor Térmico da Bateria (TG0B)', desc: 'Bateria sem comunicação SWI/Dados ou conector da bateria danificado.' },
+        { k: 'thermalmonitord', title: 'Watchdog Térmico (Reinício 180s)', desc: 'Algum sensor térmico (flex de carga, flex auricular ou bateria) deixou de responder ao sistema.' },
+        { k: 'i2c', title: 'Falha de Barramento I2C', desc: 'Verifique resistores pull-up 1.8V e linhas SDA/SCL em condução reversa.' },
+        { k: 'nand', title: 'Erro de Memória NAND / NVMe', desc: 'Possível falha de alimentação da NAND, solda fria ou necessidade de restauração/reballing.' }
+      ];
+
+      const hits = rules.filter(r => raw.includes(r.k));
+      out.innerHTML = hits.length
+        ? hits.map(h => `<div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30"><strong class="text-rose-300 block">🎯 ${h.title}</strong><p class="text-slate-300 mt-1">${h.desc}</p></div>`).join('')
+        : '<div class="p-3 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-300">Nenhuma assinatura clássica (prs0, mic1, mic2, TG0B, I2C, NAND) encontrada automaticamente. Verifique a linha <code>panicString</code> no topo do log.</div>';
+    }
+
+    // --- 3. BANCADA ADB & WEBUSB ---
+    async function detectWebUSBDevice() {
+      const box = document.getElementById('adb-usb-status');
+      if (!navigator.usb) {
+        if (box) box.textContent = 'WebUSB não suportado neste navegador. Use Google Chrome ou Microsoft Edge.';
+        return;
+      }
+      try {
+        const device = await navigator.usb.requestDevice({ filters: [] });
+        if (box) box.innerHTML = `<span class="text-emerald-400 font-bold">✅ Conectado:</span> ${escapeHTML(device.manufacturerName || 'USB')} ${escapeHTML(device.productName || '')} (VID: 0x${device.vendorId.toString(16)} / PID: 0x${device.productId.toString(16)})`;
+      } catch {
+        if (box) box.textContent = 'Seleção USB cancelada pelo usuário.';
+      }
+    }
+
+    function copyAdbCmd(cmd, label) {
+      navigator.clipboard?.writeText(cmd).catch(() => {});
+      const log = document.getElementById('adb-console-log');
+      if (log) log.innerHTML = `> [COPIADO] ${escapeHTML(label)}<br><span class="text-cyan-300">$ ${escapeHTML(cmd)}</span>`;
+    }
+
+    // --- 4. TRADUTOR DE MALHAS ---
+    const LAB_MALHAS_DB = [
+      { sigla: 'VBAT / V_BATT', desc: 'Tensão direta da bateria (3.7V a 4.2V) antes do CI Charger.' },
+      { sigla: 'VPH_PWR / VSYS / PP_VDD_MAIN', desc: 'Malha primária principal (3.7V–4.2V) que alimenta PMIC, Backlight, RF e Áudio.' },
+      { sigla: 'VBUS / USB_VBUS', desc: 'Entrada de carregamento USB (5V padrão ou 9V/12V em carga rápida).' },
+      { sigla: 'LED_A / LED+ / BL_ANODE', desc: 'Saída positiva de alta tensão do Backlight (18V a 28V com tela ligada).' },
+      { sigla: 'I2C (SDA / SCL)', desc: 'Barramento serial de comunicação entre CPU e CIs periféricos (geralmente 1.8V).' },
+      { sigla: 'MIPI_DSI / CSI', desc: 'Linhas diferenciais de alta velocidade para Imagem (Display) e Câmeras.' },
+      { sigla: 'PS_HOLD / SYS_RSTB', desc: 'Sinal de 1.8V da CPU para o PMIC manter o aparelho ligado após o boot.' },
+      { sigla: 'BAT_ID / BAT_THERM', desc: 'Identificação e sensor de temperatura da bateria (falha causa ícone ? ou erro de carga).' }
+    ];
+
+    function renderMalhas() {
+      const el = document.getElementById('malhas-list');
+      if (!el) return;
+      const q = (document.getElementById('malha-search')?.value || '').toLowerCase().trim();
+      const list = LAB_MALHAS_DB.filter(m => !q || `${m.sigla} ${m.desc}`.toLowerCase().includes(q));
+      el.innerHTML = list.map(m => `
+        <div class="p-3 rounded-xl bg-slateDark-950 border border-slate-800">
+          <strong class="text-cyan-300 font-mono">${escapeHTML(m.sigla)}</strong>
+          <p class="text-slate-400 mt-1">${escapeHTML(m.desc)}</p>
+        </div>
+      `).join('') || '<p class="text-slate-500">Nenhuma malha encontrada.</p>';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bvInit();
+      renderMalhas();
+    });
   </script>
 </body>
 </html>
