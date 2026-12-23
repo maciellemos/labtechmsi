@@ -28,7 +28,7 @@
         }
       }
     };
-  </script>
+  
   <style>
     body { background-color:#060911; color:#f1f5f9; font-family:'Inter', system-ui, -apple-system, sans-serif; }
     .glass-card { background:rgba(18,26,46,.72); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(56,189,248,.14); }
@@ -6335,6 +6335,53 @@ document.addEventListener('click', function(e) {
 
     document.addEventListener('DOMContentLoaded', () => {
       setTimeout(bvInjectProControls, 250);
+    });
+ // ==================== BOTÃO RESETAR TRABALHO (BOARDVIEW PRO) ====================
+    function bvInjectResetBtn() {
+      const anchor = document.getElementById('bv-help-btn') || document.getElementById('bv-edit-toggle');
+      if (anchor && !document.getElementById('bv-reset-work-btn')) {
+        anchor.insertAdjacentHTML('afterend', `
+          <button type="button" id="bv-reset-work-btn" onclick="bvResetWork()" title="Zerar foto, esquemático e pinos da placa atual" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition">🗑️ Resetar</button>
+        `);
+      }
+    }
+
+    function bvResetWork() {
+      const board = bvGetBoard();
+      if (!board) return;
+      if (!confirm(`Deseja zerar todo o trabalho da placa "${board.name}" (foto, esquemático e pinos)?`)) return;
+
+      // 1. Limpa foto e pinos da placa atual
+      board.img = '';
+      board.pins = [];
+      bvSelectedPinId = null;
+      bvIsolateMode = false;
+      if (typeof bvSyncIsolateBtn === 'function') bvSyncIsolateBtn();
+
+      // 2. Limpa esquemático aberto
+      bvState.schemUrl = '';
+      bvState.schemType = '';
+      const pdfEl = document.getElementById('bv-schem-pdf');
+      const imgEl = document.getElementById('bv-schem-img');
+      const phEl = document.getElementById('bv-schem-placeholder');
+      if (pdfEl) { pdfEl.src = ''; pdfEl.classList.add('hidden'); }
+      if (imgEl) { imgEl.src = ''; imgEl.classList.add('hidden'); }
+      if (phEl) phEl.classList.remove('hidden');
+
+      // 3. Limpa inputs de arquivo (permite reenviar a mesma imagem/PDF)
+      const fileImg = document.getElementById('bv-file-input');
+      const fileSchem = document.getElementById('bv-schem-input');
+      if (fileImg) fileImg.value = '';
+      if (fileSchem) fileSchem.value = '';
+
+      // 4. Reseta zoom/rotação, salva e atualiza a tela
+      bvResetView();
+      bvSaveStorage();
+      bvApplyBoardToUI();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(bvInjectResetBtn, 400);
     });
   </script>
 </body>
