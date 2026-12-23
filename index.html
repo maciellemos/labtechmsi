@@ -6719,17 +6719,15 @@ if (!activeApiKey) {
   labAiHistory.push({ role: 'model', parts: [{ text: reply }] });
   labAiAppendMsg('model', reply);
 } catch (err) {
-  labAiAppendMsg('model', 'Erro de conexão com a API: ' + err.message);
-} finally {
+ finally {
   if (btn) { btn.disabled = false; btn.textContent = 'Enviar ➤'; }
 }
-    }
+}
 
-    document.addEventListener('DOMContentLoaded', () => {
-      setTimeout(labAiInjectUI, 500);
-    });  
-// ==================== CRUZAMENTO INTELIGENTE: BASE DE DEFEITOS + OS SOLUCIONADAS ====================
-    function labAiCollectSolvedCases(userMsg) {
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(labAiInjectUI, 500);
+});
+// ------------------ CRUZAMENTO INTELIGENTE: BASE DE DEFEITOS + OS SOLUCIONADAS ------------------
       const stopWords = new Set(['com', 'sem', 'nao', 'não', 'para', 'que', 'uma', 'como', 'esta', 'está', 'placa', 'celular', 'aparelho', 'defeito', 'liga', 'fazer', 'ajuda']);
       const tokens = (userMsg || '')
         .toLowerCase()
