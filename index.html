@@ -2508,7 +2508,7 @@ function renderStoreBanner() {
       return '🎧';
     }
 
-    let activeStoreTab = '';
+   let activeStoreTab = '';
 
     function setStoreTab(tabValue) {
       activeStoreTab = tabValue;
@@ -2516,6 +2516,13 @@ function renderStoreBanner() {
       if (select) select.value = tabValue;
 
       document.querySelectorAll('.store-tab-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-store-tab') === tabValue;
+        btn.className = isActive
+          ? 'store-tab-btn px-4 py-2 rounded-xl bg-purple-500 text-slate-950 font-extrabold text-xs tracking-wide transition'
+          : 'store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition';
+      });
+      renderPublicStore();
+    }
         const isActive = btn.getAttribute('data-store-tab') === tabValue;
         btn.className = isActive
           ? 'store-tab-btn px-4 py-2 rounded-xl bg-purple-500 text-slate-950 font-extrabold text-xs tracking-wide transition'
