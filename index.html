@@ -6598,54 +6598,51 @@ document.addEventListener('click', function(e) {
         .toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .split(/[^a-z0-9_]+/)
-        .filter(w => w.length >= 3 && !stopWords.has(w));
+        .filter(w => w.length >= 2 && !stopWords.has(w));
 
       const pool = [];
 
-      // 1. Puxa das Ordens de Serviço já solucionadas / concluídas (cachedOrders)
-      if (Array.isArray(window.cachedOrders)) {
-        window.cachedOrders.forEach(o => {
+      // 1. Ordens de Serviço concluídas ou com laudo (cachedOrders)
+      if (typeof cachedOrders !== 'undefined' && Array.isArray(cachedOrders)) {
+        cachedOrders.forEach(o => {
           const st = String(o.status || '').toLowerCase();
-          const solucao = o.solution || o.solucao || o.laudo || o.observacoes || o.notes || '';
-          const defeito = o.defect || o.defeito || o.problem || o.problema || '';
-          const modelo = o.device || o.model || o.aparelho || o.modelo || '';
-          if (solucao || st.includes('pronto') || st.includes('entregue') || st.includes('conclu') || st.includes('solucion')) {
+          if (o.diagnosis || st.includes('pronto') || st.includes('entregue')) {
             pool.push({
-              origem: `OS #${o.id || ''}`,
-              modelo,
-              sintoma: defeito,
-              solucao: solucao || `Status: ${o.status}`
+              origem: `OS ${o.id || ''}`,
+              modelo: o.model || '',
+              sintoma: o.issue || '',
+              solucao: o.diagnosis || `Status: ${o.status}`
             });
           }
         });
       }
 
-      // 2. Puxa da Base de Defeitos em memória (se existir array global)
-      const defectArrays = [window.cachedDefects, window.defectsDB, window.baseDefeitos, window.cachedFaults].filter(Array.isArray);
-      defectArrays.forEach(arr => {
-        arr.forEach(d => {
+      // 2. Base de Defeitos do Supabase (cachedKnowledge)
+      if (typeof cachedKnowledge !== 'undefined' && Array.isArray(cachedKnowledge)) {
+        cachedKnowledge.forEach(d => {
           pool.push({
             origem: 'Base de Defeitos',
-            modelo: d.model || d.modelo || d.device || d.brand || '',
-            sintoma: d.symptom || d.sintoma || d.defect || d.defeito || d.title || '',
-            solucao: d.solution || d.solucao || d.fix || d.reparo || d.description || ''
+            modelo: d.model || '',
+            sintoma: d.symptom || '',
+            solucao: d.component ? `${d.solution} (Comp/Linha: ${d.component})` : (d.solution || '')
           });
         });
-      });
+      }
 
-      // 3. Fallback: lê os cards visíveis na aba "Base de Defeitos" no HTML
-      if (!defectArrays.length) {
-        document.querySelectorAll('[id*="defect"] .glass-card, [id*="defeito"] .glass-card').forEach(card => {
-          const txt = (card.innerText || '').replace(/\s+/g, ' ').trim();
-          if (txt.length > 20) {
-            pool.push({ origem: 'Base de Defeitos', modelo: '', sintoma: txt.slice(0, 140), solucao: txt });
-          }
+      // 3. Protocolos internos da bancada (LABTECH_19_PROTOCOLOS)
+      if (typeof LABTECH_19_PROTOCOLOS !== 'undefined' && Array.isArray(LABTECH_19_PROTOCOLOS)) {
+        LABTECH_19_PROTOCOLOS.forEach(p => {
+          pool.push({
+            origem: 'Protocolo LABTECH',
+            modelo: p.placa || '',
+            sintoma: p.sintoma || '',
+            solucao: `${p.solucao} | Malhas: ${p.malhas}`
+          });
         });
       }
 
       if (!tokens.length || !pool.length) return [];
 
-      // Pontua relevância pelo número de palavras-chave em comum
       return pool
         .map(item => {
           const hay = `${item.modelo} ${item.sintoma} ${item.solucao}`
