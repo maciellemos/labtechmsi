@@ -6717,9 +6717,10 @@ if (!activeApiKey) {
   const data = await res.json();
   const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || 'Não foi possível obter resposta da IA.';
   labAiHistory.push({ role: 'model', parts: [{ text: reply }] });
-  labAiAppendMsg('model', reply);
+ labAiAppendMsg('model', reply);
 } catch (err) {
- finally {
+  labAiAppendMsg('model', 'Erro de conexão com a API: ' + err.message);
+} finally {
   if (btn) { btn.disabled = false; btn.textContent = 'Enviar ➤'; }
 }
 }
