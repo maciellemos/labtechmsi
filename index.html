@@ -2273,12 +2273,12 @@ async function importDefaultCatalogToInventory() {
 
     function renderStoreBanner() {
       const b = STORE_BANNERS[currentBannerIdx];
-      if (!b || !('banner-title')) return;
-      ('banner-tag').textContent = b.tag;
-      ('banner-title').textContent = b.title;
-      ('banner-desc').textContent = b.desc;
-      ('banner-price').innerHTML = `${b.price} <small class="font-bold text-xs">PIX</small>`;
-      ('banner-cta').setAttribute('onclick', `addBannerItemToCart('${b.id}')`);
+      if (!b || !document.getElementById('banner-title')) return;
+      document.getElementById('banner-tag').textContent = b.tag;
+      document.getElementById('banner-title').textContent = b.title;
+      document.getElementById('banner-desc').textContent = b.desc;
+      document.getElementById('banner-price').innerHTML = `${b.price} <small class="font-bold text-xs">PIX</small>`;
+      document.getElementById('banner-cta').setAttribute('onclick', `addBannerItemToCart('${b.id}')`);
     }
 
     function nextStoreBanner() {
