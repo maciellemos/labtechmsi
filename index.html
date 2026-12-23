@@ -6126,6 +6126,216 @@ document.addEventListener('click', function(e) {
       bvInit();
       renderMalhas();
     });
+  // ==================== UPGRADE LAB PRO: ATALHOS + LEGENDA + ISOLAR + RASTREIO OS ====================
+    let bvSelectedPinId = null;
+    let bvIsolateMode = false;
+
+    function bvInjectProControls() {
+      const editBtn = document.getElementById('bv-edit-toggle');
+      if (editBtn && !document.getElementById('bv-isolate-btn')) {
+        editBtn.insertAdjacentHTML('afterend', `
+          <button type="button" id="bv-isolate-btn" onclick="bvToggleIsolate()" title="Isolar pino selecionado (Atalho: I)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold">🎯 Isolar (I)</button>
+          <button type="button" id="bv-help-btn" onclick="bvToggleHelp()" title="Legenda e Atalhos (Atalho: ?)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 text-xs font-bold">? Atalhos</button>
+        `);
+      }
+
+      const stageWrap = document.getElementById('bv-stage')?.parentElement;
+      if (stageWrap && !document.getElementById('bv-help-overlay')) {
+        stageWrap.insertAdjacentHTML('beforeend', `
+          <div id="bv-help-overlay" class="hidden absolute top-12 left-3 z-30 w-64 p-3.5 rounded-xl bg-slate-950/95 border border-amber-500/40 backdrop-blur-md text-[11px] text-slate-200 shadow-2xl space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+              <strong class="text-amber-300 uppercase tracking-wider">Legenda & Atalhos</strong>
+              <button type="button" onclick="bvToggleHelp()" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Alimentação (VBAT / VPH / VDD)</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> I2C / Barramento de Dados</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Backlight / Display</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Curto / Defeito Mapeado</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-white"></span> Pino Selecionado (Ouro)</div>
+            </div>
+            <div class="border-t border-slate-800 pt-2 grid grid-cols-2 gap-1 text-[10px] font-mono text-slate-300">
+              <span><kbd class="px-1 bg-slate-800 rounded text-amber-300">R</kbd> Girar +90°</span>
+              <span><kbd class="px-1 bg-slate-800 rounded text-amber-300">M</kbd> Espelhar</span>
+              <span><kbd class="px-1 bg-slate-800 rounded text-amber-300">F</kbd> Ajustar</span>
+              <span><kbd class="px-1 bg-slate-800 rounded text-amber-300">+ / -</kbd> Zoom</span>
+              <span><kbd class="px-1 bg-slate-800 rounded text-amber-300">I</kbd> Isolar pino</span>
+              <span><kbd class="px-1 bg-slate-800 rounded text-amber-300">Esc</kbd> Limpar</span>
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    function bvToggleHelp() {
+      bvInjectProControls();
+      document.getElementById('bv-help-overlay')?.classList.toggle('hidden');
+    }
+
+    function bvSelectPin(pinId) {
+      bvSelectedPinId = (bvSelectedPinId === pinId) ? null : pinId;
+      if (!bvSelectedPinId) bvIsolateMode = false;
+      bvSyncIsolateBtn();
+      bvRenderPins();
+    }
+
+    function bvToggleIsolate() {
+      if (!bvSelectedPinId) {
+        alert('Clique primeiro em um pino na placa ou na lista para isolá-lo.');
+        return;
+      }
+      bvIsolateMode = !bvIsolateMode;
+      bvSyncIsolateBtn();
+      bvRenderPins();
+    }
+
+    function bvSyncIsolateBtn() {
+      const btn = document.getElementById('bv-isolate-btn');
+      if (!btn) return;
+      btn.className = bvIsolateMode
+        ? 'px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold'
+        : 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold';
+    }
+
+    // Sobrescreve renderização de pinos para suportar seleção dourada + modo isolar
+    const _baseBvRenderPins = bvRenderPins;
+    bvRenderPins = function() {
+      bvInjectProControls();
+      const board = bvGetBoard();
+      const layerEl = document.getElementById('bv-pins-layer');
+      const listEl = document.getElementById('bv-pins-list');
+      const countEl = document.getElementById('bv-pins-count');
+      if (!board || !layerEl || !listEl) return _baseBvRenderPins();
+
+      const q = (document.getElementById('bv-search-pin')?.value || '').toLowerCase().trim();
+      const colors = { power: 'bg-rose-500', i2c: 'bg-cyan-400', bl: 'bg-amber-400', short: 'bg-purple-500' };
+
+      const filtered = (board.pins || []).filter(p => {
+        const matchLayer = bvState.layer === 'todas' || p.cat === bvState.layer;
+        const matchQ = !q || `${p.label} ${p.diode} ${p.cat}`.toLowerCase().includes(q);
+        return matchLayer && matchQ;
+      });
+
+      if (countEl) countEl.textContent = `${filtered.length} ponto(s)`;
+
+      layerEl.innerHTML = filtered.map((p, idx) => {
+        const isSel = p.id === bvSelectedPinId;
+        const dimmed = bvIsolateMode && bvSelectedPinId && !isSel;
+        return `
+          <div onclick="event.stopPropagation(); bvSelectPin(${p.id});"
+               title="${escapeHTML(p.label)} (${escapeHTML(p.diode)}) — Clique para observar"
+               style="left:${p.x}%; top:${p.y}%;"
+               class="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full ${isSel ? 'bg-amber-300 ring-4 ring-amber-400/80 scale-125 animate-pulse z-20' : (colors[p.cat] || 'bg-amber-400')} ${dimmed ? 'opacity-15' : 'opacity-100'} text-slate-950 font-black text-[10px] flex items-center justify-center shadow-lg border border-white cursor-pointer transition">
+            ${idx + 1}
+          </div>
+        `;
+      }).join('');
+
+      listEl.innerHTML = filtered.map((p, idx) => {
+        const isSel = p.id === bvSelectedPinId;
+        return `
+          <div onclick="bvSelectPin(${p.id})" class="cursor-pointer flex items-center justify-between p-2 rounded-lg ${isSel ? 'bg-amber-500/15 border-amber-400/70' : 'bg-slateDark-950 border-slate-800 hover:border-slate-600'} border transition">
+            <div>
+              <span class="font-bold ${isSel ? 'text-amber-300' : 'text-white'}">#${idx + 1} ${escapeHTML(p.label)}</span>
+              <span class="ml-2 px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono">${escapeHTML(p.diode)}</span>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); bvDeletePin(${p.id})" class="text-slate-500 hover:text-rose-400 font-bold px-1">✕</button>
+          </div>
+        `;
+      }).join('') || '<p class="text-slate-500">Nenhum ponto mapeado ainda. Ative ✏️ Marcar e clique na placa.</p>';
+    };
+
+    // Atalhos de teclado do Boardview PRO
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const labTab = document.getElementById('bench-tab-labpro');
+      const bvPanel = document.getElementById('labpro-boardview');
+      if (!labTab || labTab.classList.contains('hidden') || !bvPanel || bvPanel.classList.contains('hidden')) return;
+
+      const k = e.key.toLowerCase();
+      if (k === 'r') {
+        bvState.rot = (bvState.rot + (e.shiftKey ? 270 : 90)) % 360;
+        bvUpdateTransform();
+      } else if (k === 'm') {
+        bvMirror();
+      } else if (k === 'f') {
+        e.preventDefault();
+        bvResetView();
+      } else if (k === '+' || k === '=') {
+        bvZoom(0.2);
+      } else if (k === '-') {
+        bvZoom(-0.2);
+      } else if (k === 'i') {
+        bvToggleIsolate();
+      } else if (k === 'escape') {
+        bvSelectedPinId = null;
+        bvIsolateMode = false;
+        bvSyncIsolateBtn();
+        document.getElementById('bv-help-overlay')?.classList.add('hidden');
+        bvRenderPins();
+      } else if (e.key === '?') {
+        bvToggleHelp();
+      }
+    });
+
+    // ==================== RASTREIO DE VISUALIZAÇÃO DA OS PELO CLIENTE ====================
+    const _origSearchCustomerOS = searchCustomerOS;
+    searchCustomerOS = async function() {
+      await _origSearchCustomerOS();
+      try {
+        const query = (document.getElementById('customer-os-search')?.value || '').trim().toUpperCase();
+        if (!query) return;
+        const { data: order } = await supabaseClient.from('orders').select('id, client_views').ilike('id', query).maybeSingle();
+        if (order) {
+          await supabaseClient.from('orders').update({
+            client_views: Number(order.client_views || 0) + 1,
+            last_viewed_at: new Date().toISOString()
+          }).eq('id', order.id);
+        }
+      } catch (err) {
+        console.warn('Rastreio OS ignorado:', err);
+      }
+    };
+
+    const _origRenderBenchDashboard = renderBenchDashboard;
+    renderBenchDashboard = function() {
+      _origRenderBenchDashboard();
+      if (!Array.isArray(cachedOrders) || !cachedOrders.length) return;
+
+      const orderMap = {};
+      cachedOrders.forEach(o => { orderMap[String(o.id).trim()] = o; });
+
+      document.querySelectorAll('#bench-orders-list .glass-card, #bench-pipeline-columns .cursor-pointer').forEach(card => {
+        const idSpan = card.querySelector('span.font-mono');
+        if (!idSpan || card.querySelector('.os-view-badge')) return;
+        const order = orderMap[idSpan.textContent.trim()];
+        if (!order) return;
+
+        const views = Number(order.client_views || 0);
+        if (views > 0) {
+          const timeStr = order.last_viewed_at
+            ? new Date(order.last_viewed_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            : '';
+          idSpan.insertAdjacentHTML('afterend', `
+            <span class="os-view-badge ml-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">
+              👁️ ${views} ${views === 1 ? 'clique' : 'cliques'}${timeStr ? ' · ' + timeStr : ''}
+            </span>
+          `);
+        } else if (order.status === 'Orçamento Enviado') {
+          card.classList.add('border-amber-500/60');
+          idSpan.insertAdjacentHTML('afterend', `
+            <span class="os-view-badge ml-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">
+              🟡 Orçamento não aberto
+            </span>
+          `);
+        }
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(bvInjectProControls, 250);
+    });
   </script>
 </body>
 </html>
