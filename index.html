@@ -6563,6 +6563,17 @@ document.addEventListener('click', function(e) {
       const displayMsg = attachedLabels.length ? `${msg}\n\n[Anexos enviados: ${attachedLabels.join(' • ')}]` : msg;
       labAiAppendMsg('user', displayMsg);
 
+      const apiKey = (
+  document.getElementById('lab-ai-key')?.value ||
+  localStorage.getItem(LAB_AI_KEY_STORAGE) ||
+  ''
+).trim();
+
+if (!apiKey) {
+  labAiAppendMsg('model', 'Cola uma API Key válida do Gemini e clica em Salvar Chave.');
+  if (btn) { btn.disabled = false; btn.textContent = 'Enviar ➤'; }
+  return;
+}
       const systemPrompt = `Você é um engenheiro especialista sênior em manutenção de placas de smartphones (iPhone e Android), microsoldagem, leitura de esquemas elétricos, fonte assimétrica e condução reversa. Analise visualmente a foto da placa e o esquemático (PDF/imagem) enviados junto com a pergunta. Responda em português do Brasil, de forma direta e prática para bancada.${boardContext}`;
 
       const payloadContents = [...labAiHistory.slice(-8), { role: 'user', parts: currentParts }];
