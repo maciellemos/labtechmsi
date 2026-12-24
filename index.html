@@ -6485,11 +6485,10 @@ document.addEventListener('click', function(e) {
       if (box) box.innerHTML = '<div class="p-3 rounded-xl bg-purple-500/10 border border-purple-500/25 text-slate-200">Conversa limpa. Pode mandar o próximo defeito de bancada!</div>';
     }
 
-    function labAiQuickPrompt(text) {
-      const inp = document.getElementById('lab-ai-input');
-      if (inp) { inp.value = text; labAiSend(); }
-    const LAB_PSU_RULES = [
-  {
+   function labAiQuickPrompt(text) {
+  const inp = document.getElementById('lab-ai-input');
+  if (inp) { inp.value = text; labAiSend(); }
+}
     id: 'prim_short',
     match: ({ phase, ma }) => phase === 'idle' && ma >= 30,
     title: 'Fuga / Curto na Primária ou Carga',
@@ -6980,10 +6979,10 @@ labAiSend = async function() {
     ).join('\n');
 
     inp.value = `${rawMsg}\n\n[HISTÓRICO DA MINHA BANCADA — CRUZE COM ESTAS SOLUÇÕES ANTERIORES SE FOREM COMPATÍVEIS]:\n${resumoHistorico}`;
-  }
-
+  
   return _prevLabAiSend();
-};
+  };
+
   </script>
 </body>
 </html>
