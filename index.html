@@ -6979,7 +6979,6 @@ labAiSend = async function() {
     const resumoHistorico = matches.map((m, i) =>
       `${i + 1}) [${m.origem}] Modelo: ${m.modelo} | Sintoma: ${m.sintoma} | Solução anterior: ${m.solucao}`
     ).join('\n');
-
     inp.value = `${rawMsg}\n\n[HISTÓRICO DA MINHA BANCADA — CRUZE COM ESTAS SOLUÇÕES ANTERIORES SE FOREM COMPATÍVEIS]:\n${resumoHistorico}`;
   
   return _prevLabAiSend();
