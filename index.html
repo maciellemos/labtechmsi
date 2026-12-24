@@ -6333,9 +6333,12 @@ document.addEventListener('click', function(e) {
       });
     };
 
-    document.addEventListener('DOMContentLoaded', () => {
-      setTimeout(bvInjectProControls, 250);
-    });
+  document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    bvInjectProControls();
+    bvInjectResetBtn();
+  }, 250);
+});
  // ==================== BOTÃO RESETAR TRABALHO (BOARDVIEW PRO) ====================
     function bvInjectResetBtn() {
       const anchor = document.getElementById('bv-help-btn') || document.getElementById('bv-edit-toggle');
