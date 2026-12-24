@@ -6381,8 +6381,14 @@ document.addEventListener('click', function(e) {
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      setTimeout(bvInjectResetBtn, 400);
-    });
+  setTimeout(() => {
+    labAiInjectUI();
+    const aiBox = document.getElementById('labpro-ai');
+    if (aiBox && typeof labAiRenderBatteryFpc === 'function') {
+      labAiRenderBatteryFpc('lab-ai-fpc-box');
+    }
+  }, 500);
+});
   // ==================== LAB PRO: CHATBOT ESPECIALISTA EM MANUTENÇÃO (IA MULTIMODAL) ====================
     const LAB_AI_KEY_STORAGE = 'labtech_gemini_api_key';
     let labAiHistory = [];
@@ -6443,11 +6449,13 @@ document.addEventListener('click', function(e) {
       const savedKey = localStorage.getItem(LAB_AI_KEY_STORAGE);
       if (savedKey) document.getElementById('lab-ai-key').value = savedKey; 
       labAiRenderPsuSim();
+      if (typeof labAiRenderBatteryFpc === 'function') labAiRenderBatteryFpc('lab-ai-fpc-box');
     }
 
     const _origOpenLabProSub = openLabProSub;
     openLabProSub = function(sub) {
       labAiInjectUI();
+      if (sub === 'ai' && typeof labAiRenderBatteryFpc === 'function') labAiRenderBatteryFpc('lab-ai-fpc-box');
       _origOpenLabProSub(sub);
       const aiPanel = document.getElementById('labpro-ai');
       const aiBtn = document.getElementById('labpro-btn-ai');
@@ -6724,106 +6732,258 @@ if (!activeApiKey) {
   if (btn) { btn.disabled = false; btn.textContent = 'Enviar ➤'; }
 }
 }
+// ------------------ MODULO UNIFICADO: FPC BATERIA + SETORES LABTECH_MSI ------------------
+const LAB_BATT_FPC_DEFAULT = [
+  { pin: 1, net: 'VBAT_CONN / BATT_VCC', min: 350, max: 550, tip: 'Linha principal (PMIC / IF-PMIC).' },
+  { pin: 2, net: 'BATT_ID', min: 400, max: 700, tip: 'Identificacao da bateria / trilha.' },
+  { pin: 3, net: 'BATT_THERM / NTC', min: 450, max: 800, tip: 'Sensor termico / bloqueio de carga.' },
+  { pin: 4, net: 'GND', min: 0, max: 20, tip: 'Referencia de massa.' }
+];
+
+const LAB_SECTOR_KNOWLEDGE = {
+  bateria_pmic: {
+    label: 'Bateria / IF-PMIC / Power',
+    nets: ['VBAT', 'BATT_ID', 'BATT_THERM', 'VSYS', 'PWR_KEY'],
+    clues: [
+      '200 mA no USB + 0 V no Power: isolar curto secundario em VBAT / saida do IF-PMIC antes de subir tensao.',
+      'Reinicios ou leitura termica falsa: validar NTC/BATT_ID e conector FPC.'
+    ]
+  },
+  carga_usb: {
+    label: 'Carga / USB / CC',
+    nets: ['VBUS', 'CC1', 'CC2', 'USB_DP', 'USB_DM'],
+    clues: ['Sem carga rapida ou queda em VBUS: conferir sub-placa, OVP e CC1/CC2.']
+  },
+  imagem_backlight: {
+    label: 'Imagem / Backlight / Touch',
+    nets: ['MIPI', 'BL_ANODE', 'BL_CATHODE', 'LCD_RST'],
+    clues: ['Boot com consumo mas sem imagem: testar frontal de bancada e linhas MIPI/anodo.']
+  },
+  rf_audio: {
+    label: 'RF / Rede / Audio',
+    nets: ['ANT', 'RFFE', 'I2S', 'MIC_BIAS'],
+    clues: ['Sem sinal ou audio mudo apos umidade: inspecionar blindagens e coaxiais.']
+  }
+};
+
+function labAiDetectSector(text = '') {
+  const t = String(text).toLowerCase();
+  if (/vbus|usb|cc1|cc2|carga|doc|ovp/.test(t)) return 'carga_usb';
+  if (/tela|display|backlight|imagem|touch|mipi|frontal/.test(t)) return 'imagem_backlight';
+  if (/rede|sinal|rf|chip|imei|audio|microfone/.test(t)) return 'rf_audio';
+  return 'bateria_pmic';
+}
+
+function labAiBuildSectorContext(queryText = '') {
+  const key = labAiDetectSector(queryText);
+  const sector = LAB_SECTOR_KNOWLEDGE[key];
+  const solved = typeof labAiCollectSolvedCases === 'function'
+    ? labAiCollectSolvedCases(queryText).slice(0, 3)
+    : [];
+  const solvedLines = solved.length
+    ? solved.map(s => `- [OS] ${s.modelo || ''} | ${s.sintoma || ''} -> ${s.solucao || ''}`).join('\n')
+    : '- Sem historico previo correspondente.';
+  return [
+    `[SETOR: ${sector.label}]`,
+    `Malhas: ${sector.nets.join(', ')}`,
+    ...sector.clues.map(c => `- ${c}`),
+    'Casos internos:',
+    solvedLines
+  ].join('\n');
+}
+
+function labAiAnalyzeFpcRow(row, rawVal) {
+  const v = String(rawVal || '').trim().toUpperCase();
+  if (!v) return { status: 'PENDENTE', cls: 'text-slate-400', label: 'Aguardando', val: '' };
+  if (v === 'OL' || v === '0L' || v === 'ABERTO') {
+    return row.net === 'GND'
+      ? { status: 'ABERTO', cls: 'text-rose-400', label: 'GND aberto!', val: 'OL' }
+      : { status: 'ABERTO', cls: 'text-amber-400', label: 'Aberto (OL)', val: 'OL' };
+  }
+  const num = parseFloat(v.replace(',', '.'));
+  if (Number.isNaN(num)) return { status: 'PENDENTE', cls: 'text-slate-400', label: 'Invalido', val: v };
+  if (row.net === 'GND') {
+    return num <= row.max
+      ? { status: 'OK', cls: 'text-emerald-400', label: 'OK', val: `${num} mV` }
+      : { status: 'ALTO', cls: 'text-rose-400', label: 'GND c/ resist.', val: `${num} mV` };
+  }
+  if (num <= 50) return { status: 'CURTO', cls: 'text-rose-400', label: 'CURTO', val: `${num} mV` };
+  if (num < row.min * 0.85) return { status: 'FUGA', cls: 'text-amber-400', label: 'Fuga / Baixa', val: `${num} mV` };
+  if (num > row.max * 1.15) return { status: 'ALTA', cls: 'text-sky-400', label: 'Alta', val: `${num} mV` };
+  return { status: 'OK', cls: 'text-emerald-400', label: 'OK', val: `${num} mV` };
+}
+
+function labAiRenderBatteryFpc(containerId = 'lab-ai-fpc-box') {
+  const host = document.getElementById('labpro-ai') || document.getElementById('bench-tab-labpro');
+  if (!host) return;
+  let box = document.getElementById(containerId);
+  if (!box) {
+    box = document.createElement('div');
+    box.id = containerId;
+    box.className = 'mb-3 p-3 rounded-xl bg-slate-900/80 border border-slate-700/80 text-xs';
+    host.prepend(box);
+  }
+  const rowsHtml = LAB_BATT_FPC_DEFAULT.map((r, i) => `
+    <tr class="border-t border-slate-800">
+      <td class="py-1.5 pr-2 font-mono text-slate-300">${r.pin}</td>
+      <td class="py-1.5 pr-2 font-semibold text-cyan-300">${r.net}</td>
+      <td class="py-1.5 pr-2 text-slate-400 font-mono">${r.min}-${r.max} mV</td>
+      <td class="py-1.5 pr-2">
+        <input id="fpc-val-${i}" type="text" placeholder="420 ou OL" oninput="labAiUpdateFpcStatus(${i})"
+          class="w-24 px-2 py-1 rounded bg-slate-950 border border-slate-700 text-white font-mono" />
+      </td>
+      <td id="fpc-st-${i}" class="py-1.5 font-semibold text-slate-500">Aguardando</td>
+    </tr>
+  `).join('');
+  box.innerHTML = `
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <strong class="text-amber-300">Conducao Reversa - FPC Bateria</strong>
+      <button type="button" onclick="labAiPushFpcToPrompt()"
+        class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold">
+        Mandar divergencias p/ IA
+      </button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead><tr class="text-slate-400 uppercase text-[10px]">
+          <th class="pb-1 pr-2">Pino</th><th class="pb-1 pr-2">Malha</th><th class="pb-1 pr-2">Ref.</th>
+          <th class="pb-1 pr-2">Medido</th><th class="pb-1">Status</th>
+        </tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+    <p id="fpc-quick-tip" class="mt-2 text-[11px] text-slate-400">Placa desenergizada; ponta vermelha no GND.</p>
+  `;
+}
+
+function labAiUpdateFpcStatus(idx) {
+  const row = LAB_BATT_FPC_DEFAULT[idx];
+  const inp = document.getElementById(`fpc-val-${idx}`);
+  const stEl = document.getElementById(`fpc-st-${idx}`);
+  if (!row || !inp || !stEl) return;
+  const res = labAiAnalyzeFpcRow(row, inp.value);
+  stEl.className = `py-1.5 font-semibold ${res.cls}`;
+  stEl.textContent = res.label;
+}
+
+function labAiPushFpcToPrompt() {
+  const input = document.getElementById('lab-ai-input');
+  const tip = document.getElementById('fpc-quick-tip');
+  if (!input) return;
+  const issues = [];
+  LAB_BATT_FPC_DEFAULT.forEach((r, i) => {
+    const val = document.getElementById(`fpc-val-${i}`)?.value || '';
+    const res = labAiAnalyzeFpcRow(r, val);
+    if (res.status !== 'OK' && res.status !== 'PENDENTE') {
+      issues.push(`- Pino ${r.pin} (${r.net}): ref ${r.min}-${r.max} mV | medido ${res.val} (${res.label})`);
+    }
+  });
+  if (!issues.length) {
+    if (tip) tip.textContent = 'Nenhuma divergencia para enviar.';
+    return;
+  }
+  const block = ['[FPC BATERIA]', ...issues, labAiBuildSectorContext(issues.join(' '))].join('\n');
+  input.value = input.value.trim() ? `${input.value.trim()}\n\n${block}` : block;
+  input.focus();
+  if (tip) tip.textContent = `${issues.length} divergencia(s) enviada(s) para o campo da IA.`;
+}
+
 // ------------------ CRUZAMENTO INTELIGENTE: BASE DE DEFEITOS + OS SOLUCIONADAS ------------------
-      const stopWords = new Set(['com', 'sem', 'nao', 'não', 'para', 'que', 'uma', 'como', 'esta', 'está', 'placa', 'celular', 'aparelho', 'defeito', 'liga', 'fazer', 'ajuda']);
-      const tokens = (userMsg || '')
+function labAiCollectSolvedCases(userMsg = '') {
+  const stopWords = new Set(['com', 'sem', 'nao', 'não', 'para', 'que', 'uma', 'como', 'esta', 'está', 'placa', 'celular', 'aparelho', 'defeito', 'liga', 'fazer', 'ajuda']);
+  const tokens = (userMsg || '')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9_]+/)
+    .filter(w => w.length >= 2 && !stopWords.has(w));
+
+  const pool = [];
+
+  if (typeof cachedOrders !== 'undefined' && Array.isArray(cachedOrders)) {
+    cachedOrders.forEach(o => {
+      const st = String(o.status || '').toLowerCase();
+      if (o.diagnosis || st.includes('pronto') || st.includes('entregue')) {
+        pool.push({
+          origem: `OS ${o.id || ''}`,
+          modelo: o.model || '',
+          sintoma: o.issue || '',
+          solucao: o.diagnosis || `Status: ${o.status}`
+        });
+      }
+    });
+  }
+
+  if (typeof cachedKnowledge !== 'undefined' && Array.isArray(cachedKnowledge)) {
+    cachedKnowledge.forEach(d => {
+      pool.push({
+        origem: 'Base de Defeitos',
+        modelo: d.model || '',
+        sintoma: d.symptom || '',
+        solucao: d.component ? `${d.solution} (Comp/Linha: ${d.component})` : (d.solution || '')
+      });
+    });
+  }
+
+  if (typeof LABTECH_19_PROTOCOLOS !== 'undefined' && Array.isArray(LABTECH_19_PROTOCOLOS)) {
+    LABTECH_19_PROTOCOLOS.forEach(p => {
+      pool.push({
+        origem: 'Protocolo LABTECH',
+        modelo: p.placa || '',
+        sintoma: p.sintoma || '',
+        solucao: `${p.solucao} | Malhas: ${p.malhas}`
+      });
+    });
+  }
+
+  if (!tokens.length || !pool.length) return [];
+
+  return pool
+    .map(item => {
+      const hay = `${item.modelo} ${item.sintoma} ${item.solucao}`
         .toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .split(/[^a-z0-9_]+/)
-        .filter(w => w.length >= 2 && !stopWords.has(w));
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const score = tokens.reduce((acc, t) => acc + (hay.includes(t) ? 1 : 0), 0);
+      return { ...item, score };
+    })
+    .filter(item => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4);
+}
 
-      const pool = [];
+const _prevLabAiSend = labAiSend;
+labAiSend = async function() {
+  const inp = document.getElementById('lab-ai-input');
+  const rawMsg = (inp?.value || '').trim();
+  if (!rawMsg) return _prevLabAiSend();
 
-      // 1. Ordens de Serviço concluídas ou com laudo (cachedOrders)
-      if (typeof cachedOrders !== 'undefined' && Array.isArray(cachedOrders)) {
-        cachedOrders.forEach(o => {
-          const st = String(o.status || '').toLowerCase();
-          if (o.diagnosis || st.includes('pronto') || st.includes('entregue')) {
-            pool.push({
-              origem: `OS ${o.id || ''}`,
-              modelo: o.model || '',
-              sintoma: o.issue || '',
-              solucao: o.diagnosis || `Status: ${o.status}`
-            });
-          }
-        });
-      }
-
-      // 2. Base de Defeitos do Supabase (cachedKnowledge)
-      if (typeof cachedKnowledge !== 'undefined' && Array.isArray(cachedKnowledge)) {
-        cachedKnowledge.forEach(d => {
-          pool.push({
-            origem: 'Base de Defeitos',
-            modelo: d.model || '',
-            sintoma: d.symptom || '',
-            solucao: d.component ? `${d.solution} (Comp/Linha: ${d.component})` : (d.solution || '')
-          });
-        });
-      }
-
-      // 3. Protocolos internos da bancada (LABTECH_19_PROTOCOLOS)
-      if (typeof LABTECH_19_PROTOCOLOS !== 'undefined' && Array.isArray(LABTECH_19_PROTOCOLOS)) {
-        LABTECH_19_PROTOCOLOS.forEach(p => {
-          pool.push({
-            origem: 'Protocolo LABTECH',
-            modelo: p.placa || '',
-            sintoma: p.sintoma || '',
-            solucao: `${p.solucao} | Malhas: ${p.malhas}`
-          });
-        });
-      }
-
-      if (!tokens.length || !pool.length) return [];
-
-      return pool
-        .map(item => {
-          const hay = `${item.modelo} ${item.sintoma} ${item.solucao}`
-            .toLowerCase()
-            .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-          const score = tokens.reduce((acc, t) => acc + (hay.includes(t) ? 1 : 0), 0);
-          return { ...item, score };
-        })
-        .filter(item => item.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 4);
+  const matches = labAiCollectSolvedCases(rawMsg);
+  if (matches.length) {
+    const box = document.getElementById('lab-ai-messages');
+    if (box) {
+      box.insertAdjacentHTML('beforeend', `
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-xs text-slate-200 space-y-1.5">
+          <strong class="text-emerald-300 block">⚡ ${matches.length} caso(s) parecido(s) já solucionado(s) na sua bancada:</strong>
+          ${matches.map(m => `
+            <div class="p-2 rounded-lg bg-slateDark-950/90 border border-slate-800">
+              <span class="text-amber-300 font-bold">[${escapeHTML(m.origem)}] ${escapeHTML(m.modelo)}</span>
+              <div class="text-slate-300 mt-0.5"><strong>Sintoma:</strong> ${escapeHTML(m.sintoma)}</div>
+              <div class="text-emerald-300 mt-0.5"><strong>Solução registrada:</strong> ${escapeHTML(m.solucao)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+      box.scrollTop = box.scrollHeight;
     }
 
-    // Intercepta o envio do Especialista IA para cruzar com a Base de Defeitos e OS
-    const _prevLabAiSend = labAiSend;
-    labAiSend = async function() {
-      const inp = document.getElementById('lab-ai-input');
-      const rawMsg = (inp?.value || '').trim();
-      if (!rawMsg) return _prevLabAiSend();
+    const resumoHistorico = matches.map((m, i) =>
+      `${i + 1}) [${m.origem}] Modelo: ${m.modelo} | Sintoma: ${m.sintoma} | Solução anterior: ${m.solucao}`
+    ).join('\n');
 
-      const matches = labAiCollectSolvedCases(rawMsg);
-      if (matches.length) {
-        const box = document.getElementById('lab-ai-messages');
-        if (box) {
-          box.insertAdjacentHTML('beforeend', `
-            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-xs text-slate-200 space-y-1.5">
-              <strong class="text-emerald-300 block">⚡ ${matches.length} caso(s) parecido(s) já solucionado(s) na sua bancada:</strong>
-              ${matches.map(m => `
-                <div class="p-2 rounded-lg bg-slateDark-950/90 border border-slate-800">
-                  <span class="text-amber-300 font-bold">[${escapeHTML(m.origem)}] ${escapeHTML(m.modelo)}</span>
-                  <div class="text-slate-300 mt-0.5"><strong>Sintoma:</strong> ${escapeHTML(m.sintoma)}</div>
-                  <div class="text-emerald-300 mt-0.5"><strong>Solução registrada:</strong> ${escapeHTML(m.solucao)}</div>
-                </div>
-              `).join('')}
-            </div>
-          `);
-          box.scrollTop = box.scrollHeight;
-        }
+    inp.value = `${rawMsg}\n\n[HISTÓRICO DA MINHA BANCADA — CRUZE COM ESTAS SOLUÇÕES ANTERIORES SE FOREM COMPATÍVEIS]:\n${resumoHistorico}`;
+  }
 
-        // Injeta os casos encontrados na pergunta enviada à IA para ela cruzar as soluções
-        const resumoHistorico = matches.map((m, i) =>
-          `${i + 1}) [${m.origem}] Modelo: ${m.modelo} | Sintoma: ${m.sintoma} | Solução anterior: ${m.solucao}`
-        ).join('\n');
-
-        inp.value = `${rawMsg}\n\n[HISTÓRICO DA MINHA BANCADA — CRUZE COM ESTAS SOLUÇÕES ANTERIORES SE FOREM COMPATÍVEIS]:\n${resumoHistorico}`;
-      }
-
-      return _prevLabAiSend();
-    };
+  return _prevLabAiSend();
+};
   </script>
 </body>
 </html>
