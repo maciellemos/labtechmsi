@@ -6077,7 +6077,7 @@ document.addEventListener('click', function(e) {
     }
 
     // --- 3. BANCADA ADB & WEBUSB ---
-   const USB_SECTOR_MAP = {
+  const USB_SECTOR_MAP = {
   '0e8d:0003': {
     modo: 'MediaTek BROM (BootROM)',
     ok: 'CPU viva, PMIC básico e USB D+/D- OK',
@@ -6093,17 +6093,54 @@ document.addEventListener('click', function(e) {
     ok: 'CPU viva, PMIC básico e USB OK',
     setor: 'Memória UFS/eMMC (tensão, solda fria ou defeito físico) ou hard-brick'
   },
+  '05c6:900e': {
+    modo: 'Qualcomm 900E (Diagnóstico)',
+    ok: 'CPU e PMIC respondendo',
+    setor: 'Crash de bootloader/RAM ou falha na leitura da partição de sistema'
+  },
   '1782:4d00': {
     modo: 'Unisoc / Spreadtrum Boot',
     ok: 'CPU e USB comunicando',
     setor: 'Firmware/Memória ou tecla Volume em curto'
   },
   '04e8:685d': {
-    modo: 'Samsung Download Mode',
+    modo: 'Samsung Download Mode (Odin)',
     ok: 'Placa liga (CPU + PMIC + Bootloader OK)',
     setor: 'Sistema corrompido, tela/backlight ou botão Volume em fuga'
+  },
+  '04e8:6860': {
+    modo: 'Samsung MTP / ADB (Ligado)',
+    ok: 'Placa liga e sobe sistema normalmente',
+    setor: 'Display, Backlight, conector FPC da tela ou malha MIPI/LED_A'
+  },
+  '05ac:1227': {
+    modo: 'Apple DFU Mode',
+    ok: 'CPU viva, alimentação primária e USB/Tristar/Hydra OK',
+    setor: 'NAND (memória), malha I2C/SPI de boot ou restauração iOS pendente'
+  },
+  '05ac:1281': {
+    modo: 'Apple Recovery Mode',
+    ok: 'CPU, PMIC e NAND básica OK',
+    setor: 'Sistema iOS corrompido, erro de baseband/periférico no boot ou bateria/flex'
+  },
+  '22b8:2e80': {
+    modo: 'Motorola Fastboot Mode',
+    ok: 'Placa liga (CPU + PMIC + Memória OK)',
+    setor: 'Software/Bootloader, tela/backlight ou botão Volume menos em curto'
+  },
+  '18d1:d00d': {
+    modo: 'Android / Xiaomi Fastboot Mode',
+    ok: 'Placa liga (CPU + PMIC + Memória OK)',
+    setor: 'Firmware/Sistema corrompido, display sem imagem ou tecla Volume em fuga'
+  },
+  '18d1:4ee7': {
+    modo: 'Android ADB Interface (Ligado)',
+    ok: 'Sistema Android carregado',
+    setor: 'Sem imagem/backlight (verificar tela, FPC e malhas de vídeo)'
   }
 };
+
+window._lastUsbDiag = null;
 
 function diagnoseUsbVidPid(vid, pid) {
   const key = `${vid.toString(16).padStart(4, '0')}:${pid.toString(16).padStart(4, '0')}`.toLowerCase();
@@ -6114,8 +6151,33 @@ function diagnoseUsbVidPid(vid, pid) {
   };
 }
 
-function sendUsbDiagToAi(vidHex, pidHex, modo, setor) {
-  const prompt = `Diagnóstico USB na bancada: VID ${vidHex} / PID ${pidHex} (${modo}). Aparelho não liga após pressionar Power. Setor provável: ${setor}. Quais medições devo fazer agora?`;
+function getLastAiSolutionText() {
+  const box = document.getElementById('lab-ai-messages');
+  if (!box) return '';
+  const msgs = Array.from(box.children).filter(el => {
+    const t = el.innerText || '';
+    return t.includes('Especialista IA') && !t.includes('Pronto para ajudar na bancada!');
+  });
+  if (!msgs.length) return '';
+  return msgs[msgs.length - 1].innerText.replace(/^🤖\s*Especialista IA\s*/i, '').trim();
+}
+
+function sendUsbDiagToAi() {
+  const d = window._lastUsbDiag;
+  if (!d) return;
+  const osModel = (document.getElementById('usb-diag-os')?.value || '').trim();
+  const psuMa = (document.getElementById('usb-diag-ma')?.value || '').trim();
+
+  const partes = [
+    osModel ? `Aparelho/OS: ${osModel}.` : '',
+    `Diagnóstico USB: VID ${d.vidHex} / PID ${d.pidHex} (${d.modo}).`,
+    psuMa ? `Consumo na fonte assimétrica: ${psuMa}.` : '',
+    `O que está OK: ${d.ok}.`,
+    `Setor provável: ${d.setor}.`,
+    'Me passe o protocolo objetivo de medições e a possível solução para registrar na OS.'
+  ].filter(Boolean);
+
+  const prompt = partes.join(' ');
   if (typeof openLabProSub === 'function') openLabProSub('ai');
   if (typeof labAiQuickPrompt === 'function') {
     labAiQuickPrompt(prompt);
@@ -6123,6 +6185,106 @@ function sendUsbDiagToAi(vidHex, pidHex, modo, setor) {
     const inp = document.getElementById('lab-ai-input');
     if (inp) inp.value = prompt;
   }
+}
+
+function copyDiagToOs() {
+  const d = window._lastUsbDiag;
+  if (!d) return;
+  const osModel = (document.getElementById('usb-diag-os')?.value || 'Não informado').trim();
+  const psuMa = (document.getElementById('usb-diag-ma')?.value || 'Não informado').trim();
+  const aiText = getLastAiSolutionText() || 'Ainda não consultado no Especialista IA.';
+
+  const texto = [
+    `=== LAUDO TÉCNICO DE BANCADA (LABTECH_MSI) ===`,
+    `Data: ${new Date().toLocaleString('pt-BR')}`,
+    `OS / Modelo: ${osModel}`,
+    `USB Detectado: ${d.nome} (VID: ${d.vidHex} / PID: ${d.pidHex}) — ${d.modo}`,
+    `Fonte Assimétrica: ${psuMa}`,
+    `Confirmado OK: ${d.ok}`,
+    `Setor Provável: ${d.setor}`,
+    ``,
+    `--- PROTOCOLO / POSSÍVEL SOLUÇÃO (IA) ---`,
+    aiText
+  ].join('\n');
+
+  navigator.clipboard?.writeText(texto).then(() => {
+    const log = document.getElementById('adb-console-log');
+    if (log) log.innerHTML = '> [COPIADO] Laudo técnico pronto para colar no campo de diagnóstico da OS.';
+  }).catch(() => {});
+
+  // Salva o último laudo localmente para consulta rápida
+  try { localStorage.setItem('labtech_last_diag_report', texto); } catch {}
+}
+
+function exportDiagReportPdf() {
+  const d = window._lastUsbDiag;
+  if (!d) return;
+  const osModel = (document.getElementById('usb-diag-os')?.value || 'Não informado').trim();
+  const psuMa = (document.getElementById('usb-diag-ma')?.value || 'Não informado').trim();
+  const aiText = getLastAiSolutionText() || 'Consulte o Especialista IA antes de imprimir para incluir o protocolo detalhado.';
+  const dataHora = new Date().toLocaleString('pt-BR');
+
+  const win = window.open('', '_blank', 'width=850,height=950');
+  if (!win) {
+    alert('Permita pop-ups no navegador para gerar o PDF do laudo.');
+    return;
+  }
+
+  win.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Laudo Técnico - ${escapeHTML(osModel)}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 28px; line-height: 1.5; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 20px; }
+    .brand { font-size: 20px; font-weight: 800; color: #0f172a; }
+    .sub { font-size: 12px; color: #475569; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+    .label { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: bold; display: block; margin-bottom: 3px; }
+    .highlight { background: #fffbeb; border-color: #f59e0b; }
+    .ai-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; font-size: 13px; white-space: pre-wrap; }
+    h3 { font-size: 14px; text-transform: uppercase; color: #0369a1; margin: 18px 0 8px; }
+    .footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #cbd5e1; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; }
+    @media print { .no-print { display: none; } body { margin: 12px; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">LABTECH_MSI — Laudo Técnico de Bancada</div>
+      <div class="sub">Microeletrônica & Diagnóstico Avançado • Ceará-Mirim/RN</div>
+    </div>
+    <div style="text-align:right; font-size:12px;">
+      <strong>Emitido em:</strong><br>${escapeHTML(dataHora)}
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="box"><span class="label">OS / Modelo do Aparelho</span>${escapeHTML(osModel)}</div>
+    <div class="box"><span class="label">Leitura na Fonte Assimétrica</span>${escapeHTML(psuMa)}</div>
+    <div class="box"><span class="label">Dispositivo USB Detectado</span>${escapeHTML(d.nome)} (VID: ${escapeHTML(d.vidHex)} / PID: ${escapeHTML(d.pidHex)})</div>
+    <div class="box"><span class="label">Modo / Estágio de Boot</span>${escapeHTML(d.modo)}</div>
+    <div class="box"><span class="label">Setores Confirmados OK</span>${escapeHTML(d.ok)}</div>
+    <div class="box highlight"><span class="label">Setor Provável do Defeito</span><strong>${escapeHTML(d.setor)}</strong></div>
+  </div>
+
+  <h3>Protocolo de Medição & Possível Solução (Especialista IA)</h3>
+  <div class="ai-box">${escapeHTML(aiText)}</div>
+
+  <div class="footer">
+    <span>Técnico Responsável: ___________________________</span>
+    <span>LABTECH_MSI • Relatório Interno / OS</span>
+  </div>
+
+  <div class="no-print" style="margin-top:20px; text-align:right;">
+    <button onclick="window.print()" style="padding:10px 18px; background:#0284c7; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Salvar / Imprimir PDF</button>
+  </div>
+  <script>setTimeout(() => window.print(), 300);<\/script>
+</body>
+</html>`);
+  win.document.close();
 }
 
 async function detectWebUSBDevice() {
@@ -6136,24 +6298,40 @@ async function detectWebUSBDevice() {
     const vidHex = '0x' + device.vendorId.toString(16).padStart(4, '0');
     const pidHex = '0x' + device.productId.toString(16).padStart(4, '0');
     const diag = diagnoseUsbVidPid(device.vendorId, device.productId);
-    const nome = `${escapeHTML(device.manufacturerName || 'USB')} ${escapeHTML(device.productName || '')}`.trim();
+    const nome = `${device.manufacturerName || 'USB'} ${device.productName || ''}`.trim();
+
+    window._lastUsbDiag = { nome, vidHex, pidHex, modo: diag.modo, ok: diag.ok, setor: diag.setor };
 
     if (box) {
       box.innerHTML = `
-        <div class="space-y-1.5">
-          <div><span class="text-emerald-400 font-bold">✅ Conectado:</span> ${nome} (VID: ${vidHex} / PID: ${pidHex}) — <strong class="text-cyan-300">${diag.modo}</strong></div>
-          <div class="text-slate-300"><strong>O que está OK:</strong> ${diag.ok}</div>
-          <div class="text-amber-300"><strong>Setor provável do defeito:</strong> ${diag.setor}</div>
-          <button type="button" onclick="sendUsbDiagToAi('${vidHex}', '${pidHex}', '${diag.modo.replace(/'/g, '')}', '${diag.setor.replace(/'/g, '')}')" class="mt-1 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 font-bold transition">
-            🤖 Mandar diagnóstico USB p/ IA
-          </button>
+        <div class="space-y-2">
+          <div><span class="text-emerald-400 font-bold">✅ Conectado:</span> ${escapeHTML(nome)} (VID: ${vidHex} / PID: ${pidHex}) — <strong class="text-cyan-300">${escapeHTML(diag.modo)}</strong></div>
+          <div class="text-slate-300"><strong>O que está OK:</strong> ${escapeHTML(diag.ok)}</div>
+          <div class="text-amber-300"><strong>Setor provável do defeito:</strong> ${escapeHTML(diag.setor)}</div>
+
+          <div class="grid sm:grid-cols-2 gap-2 pt-1">
+            <input id="usb-diag-os" type="text" placeholder="OS / Modelo (ex: OS #1042 - Redmi Note 13)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 text-xs focus:outline-none focus:border-cyan-400">
+            <input id="usb-diag-ma" type="text" placeholder="Consumo Fonte (ex: 8mA -> 0A pós-Power)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 text-xs focus:outline-none focus:border-cyan-400">
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="sendUsbDiagToAi()" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 font-bold transition">
+              🤖 Mandar USB + Fonte p/ IA
+            </button>
+            <button type="button" onclick="exportDiagReportPdf()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 font-bold transition">
+              📄 Gerar PDF do Laudo
+            </button>
+            <button type="button" onclick="copyDiagToOs()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-bold transition">
+              📋 Copiar p/ OS
+            </button>
+          </div>
         </div>
       `;
     }
   } catch {
     if (box) box.textContent = 'Seleção USB cancelada pelo usuário.';
   }
-} 
+}
 function copyAdbCmd(cmd, label) {
       navigator.clipboard?.writeText(cmd).catch(() => {});
       const log = document.getElementById('adb-console-log');
