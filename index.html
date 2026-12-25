@@ -6077,21 +6077,84 @@ document.addEventListener('click', function(e) {
     }
 
     // --- 3. BANCADA ADB & WEBUSB ---
-    async function detectWebUSBDevice() {
-      const box = document.getElementById('adb-usb-status');
-      if (!navigator.usb) {
-        if (box) box.textContent = 'WebUSB não suportado neste navegador. Use Google Chrome ou Microsoft Edge.';
-        return;
-      }
-      try {
-        const device = await navigator.usb.requestDevice({ filters: [] });
-        if (box) box.innerHTML = `<span class="text-emerald-400 font-bold">✅ Conectado:</span> ${escapeHTML(device.manufacturerName || 'USB')} ${escapeHTML(device.productName || '')} (VID: 0x${device.vendorId.toString(16)} / PID: 0x${device.productId.toString(16)})`;
-      } catch {
-        if (box) box.textContent = 'Seleção USB cancelada pelo usuário.';
-      }
-    }
+   const USB_SECTOR_MAP = {
+  '0e8d:0003': {
+    modo: 'MediaTek BROM (BootROM)',
+    ok: 'CPU viva, PMIC básico e USB D+/D- OK',
+    setor: 'Memória (eMMC/UFS), alimentação da memória (VCC/VCCQ) ou Firmware/Preloader corrompido'
+  },
+  '0e8d:2000': {
+    modo: 'MediaTek PreLoader',
+    ok: 'CPU, PMIC e leitura inicial da memória OK',
+    setor: 'Sistema/Software corrompido ou desarme em malha secundária no boot'
+  },
+  '05c6:9008': {
+    modo: 'Qualcomm EDL 9008',
+    ok: 'CPU viva, PMIC básico e USB OK',
+    setor: 'Memória UFS/eMMC (tensão, solda fria ou defeito físico) ou hard-brick'
+  },
+  '1782:4d00': {
+    modo: 'Unisoc / Spreadtrum Boot',
+    ok: 'CPU e USB comunicando',
+    setor: 'Firmware/Memória ou tecla Volume em curto'
+  },
+  '04e8:685d': {
+    modo: 'Samsung Download Mode',
+    ok: 'Placa liga (CPU + PMIC + Bootloader OK)',
+    setor: 'Sistema corrompido, tela/backlight ou botão Volume em fuga'
+  }
+};
 
-    function copyAdbCmd(cmd, label) {
+function diagnoseUsbVidPid(vid, pid) {
+  const key = `${vid.toString(16).padStart(4, '0')}:${pid.toString(16).padStart(4, '0')}`.toLowerCase();
+  return USB_SECTOR_MAP[key] || {
+    modo: `Dispositivo USB (${key})`,
+    ok: 'Comunicação USB ativa (CPU/PMIC respondendo)',
+    setor: 'Verificar se está em ADB/MTP (possível falha de imagem/backlight) ou modo proprietário'
+  };
+}
+
+function sendUsbDiagToAi(vidHex, pidHex, modo, setor) {
+  const prompt = `Diagnóstico USB na bancada: VID ${vidHex} / PID ${pidHex} (${modo}). Aparelho não liga após pressionar Power. Setor provável: ${setor}. Quais medições devo fazer agora?`;
+  if (typeof openLabProSub === 'function') openLabProSub('ai');
+  if (typeof labAiQuickPrompt === 'function') {
+    labAiQuickPrompt(prompt);
+  } else {
+    const inp = document.getElementById('lab-ai-input');
+    if (inp) inp.value = prompt;
+  }
+}
+
+async function detectWebUSBDevice() {
+  const box = document.getElementById('adb-usb-status');
+  if (!navigator.usb) {
+    if (box) box.textContent = 'WebUSB não suportado neste navegador. Use Google Chrome ou Microsoft Edge.';
+    return;
+  }
+  try {
+    const device = await navigator.usb.requestDevice({ filters: [] });
+    const vidHex = '0x' + device.vendorId.toString(16).padStart(4, '0');
+    const pidHex = '0x' + device.productId.toString(16).padStart(4, '0');
+    const diag = diagnoseUsbVidPid(device.vendorId, device.productId);
+    const nome = `${escapeHTML(device.manufacturerName || 'USB')} ${escapeHTML(device.productName || '')}`.trim();
+
+    if (box) {
+      box.innerHTML = `
+        <div class="space-y-1.5">
+          <div><span class="text-emerald-400 font-bold">✅ Conectado:</span> ${nome} (VID: ${vidHex} / PID: ${pidHex}) — <strong class="text-cyan-300">${diag.modo}</strong></div>
+          <div class="text-slate-300"><strong>O que está OK:</strong> ${diag.ok}</div>
+          <div class="text-amber-300"><strong>Setor provável do defeito:</strong> ${diag.setor}</div>
+          <button type="button" onclick="sendUsbDiagToAi('${vidHex}', '${pidHex}', '${diag.modo.replace(/'/g, '')}', '${diag.setor.replace(/'/g, '')}')" class="mt-1 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 font-bold transition">
+            🤖 Mandar diagnóstico USB p/ IA
+          </button>
+        </div>
+      `;
+    }
+  } catch {
+    if (box) box.textContent = 'Seleção USB cancelada pelo usuário.';
+  }
+} 
+function copyAdbCmd(cmd, label) {
       navigator.clipboard?.writeText(cmd).catch(() => {});
       const log = document.getElementById('adb-console-log');
       if (log) log.innerHTML = `> [COPIADO] ${escapeHTML(label)}<br><span class="text-cyan-300">$ ${escapeHTML(cmd)}</span>`;
