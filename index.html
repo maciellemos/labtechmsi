@@ -7661,49 +7661,9 @@ function renderIphoneGuide() {
 document.addEventListener('DOMContentLoaded', () => {
   renderIphoneGuide();
 });
-    {
-    cat: 'coldtest',
-    badge: '🔬 COLD TEST (DIODO)',
-    title: 'Energia, Carga & Chaves (Referência de Bancada)',
-    checks: [
-      'Bateria (+): ~0.400 a 0.500 | Sense: acima de 0.800 | Carga out (+/-): ~0.300 a 0.400.',
-      'Conector de carga: ~0.600 a 0.700 | Chave Power (+): ~0.600 a 0.900 | RTC: ~0.400 a 0.500.',
-      'RX / TX de dados: ~0.600 a 0.700 (conferir sempre no boardview/esquema do modelo).'
-    ]
-  },
-  {
-    cat: 'coldtest',
-    badge: '🔬 COLD TEST (PERIFÉRICOS)',
-    title: 'Tela, Câmera, Áudio, SIM & SD (Referência de Bancada)',
-    checks: [
-      'Display e Câmera (alimentação): ~0.250 a 0.400 | Sinais: ~0.500 a 0.900.',
-      'Campainha/Alto-falante: ~0.300 a 0.600 | Fone (+/-): ~0.500 a 0.700 | Mic analógico: ~0.700 a 0.900.',
-      'Vibracall: ~0.400 a 0.500 | SIM (VSim): ~0.500 a 0.700 | MicroSD pinos dados: ~0.600 a 0.800.'
-    ]
-  },
-  {
-    cat: 'coldtest',
-    badge: '⚡ HOT TEST (DCV)',
-    title: 'Tensões em Operação (Conferência Rápida)',
-    checks: [
-      'Bateria (+): ~3.7V | Saída de carga para bateria: ~3.7V a 4.2V | Entrada USB: ~5V.',
-      'Alimentação Display/Câmera: ~1.8V a 2.9V | Sinais ativos: ~0V a 1.8V.',
-      'Chave Power (+): ~3.0V a 3.6V | SIM/SD/Áudio em uso: faixas típicas de 0V a 3.0V.'
-    ]
-  },
-  {
-    cat: 'coldtest',
-    badge: '🔋 FALHAS DE CARGA',
-    title: 'Checklist de Não Carrega / Carga Falsa',
-    checks: [
-      'Testar carregador/cabo e limpar oxidação ou pinos tortos do conector com álcool isopropílico.',
-      'Medir tensão no conector da bateria e conferir fusível, bobina e regulador na malha de carga.',
-      'Se persistir após testar bateria e CI de carga, avaliar PMIC/reballing ou curto em consumo na placa.'
-    ]
-  ];
 
 // ================= COMPATIBILIDADE 4 EM 1 + COLD/HOT TEST =================
-if (typeof LAB_COMPAT_DEFAULT === 'undefined') {
+const LAB_COMPAT_DEFAULT = [
     {
       cat: 'ci',
       code: 'COLD TEST • ENERGIA & CHAVES',
@@ -7747,7 +7707,6 @@ if (typeof LAB_COMPAT_DEFAULT === 'undefined') {
       models: ['Galaxy A10', 'A01', 'J4+', 'J6+', 'J5 Prime', 'J7 Prime', 'Moto E6s']
     }
   ];
-}
 
 window._compatCat = window._compatCat || 'all';
 
@@ -7857,115 +7816,6 @@ function renderCompatDisplay() {
         </div>
       </div>`;
   }).join('');
-}
-
-// ================= ENGENHARIA & DIAGNÓSTICO IPHONE =================
-const IPHONE_ENGINEERING_DB = [
-  {
-    cat: 'fonte',
-    badge: '⚡ FONTE: 0mA',
-    title: 'Consumo 0mA ao apertar Power (PMU não acorda)',
-    checks: [
-      'Medir alimentação primária da PMU: PP_VDD_MAIN (U3300) e PP_VDD_BOOST (U3100).',
-      'Checar sinal de 1.8V do botão Power (ao pressionar, aterra o pino H14).',
-      'Verificar cristal de clock Y3000 da PMU.'
-    ]
-  },
-  {
-    cat: 'fonte',
-    badge: '⚡ FONTE: 0~40mA',
-    title: 'Consumo 0 a 40mA (PMU OK • CPU não trabalha)',
-    checks: [
-      'Checar sinal de Reset de 1.8V da CPU — se ausente, avaliar reballing CPU.',
-      'Verificar cristal de clock Y1000 da CPU.',
-      'Medir as 16 linhas de alimentação baixa da CPU em busca de curto ou falha na PMU.'
-    ]
-  },
-  {
-    cat: 'fonte',
-    badge: '⚡ FONTE: 50~80mA',
-    title: 'Consumo 50 a 80mA (PMU e CPU OK • Falha na NAND)',
-    checks: [
-      'Conectar ao PC e verificar modo DFU no 3uTools.',
-      'Remover a NAND e testar detecção USB; se voltar, substituir NAND e restaurar.',
-      'Se não detectar, checar malhas de controle USB (Hydra/U6300).'
-    ]
-  },
-  {
-    cat: 'fonte',
-    badge: '⚡ FONTE: >200mA',
-    title: 'Consumo acima de 200mA ao ligar (Curto secundário LDO)',
-    checks: [
-      'Indica curto em uma das 30 linhas LDO/BUCK de baixa tensão da PMU.',
-      'Usar condução reversa, breu (rosin) ou câmera térmica para localizar o componente.'
-    ]
-  },
-  {
-    cat: 'boot',
-    badge: '🔋 SEQUÊNCIA POWER-ON',
-    title: 'Caminho do Boot: Bateria → PMU → CPU → NAND',
-    checks: [
-      'J3200 → PP_BATT_VCC → U3300 (PP_VDD_MAIN) → U3100 (PP_VDD_BOOST).',
-      'Power aterra 1.8V (H14) → PMU libera LDO/BUCK + Reset CPU → CPU checa I2C e acorda NAND.'
-    ]
-  },
-  {
-    cat: 'circuito',
-    badge: '📱 DISPLAY OLED (J5700)',
-    title: 'iPhone X+ Display (OLED sem Backlight)',
-    checks: [
-      'Alimentações: PP1V8_DISPLAY_CONN, PP3V0_DISPLAY_CONN, PP1V0_DISPLAY_CONN e PP_VDD_MAIN.',
-      'Sinais: Reset CPU 1.8V, AMUX, PANICB, Interrupt, Sync e linhas MIPI.'
-    ]
-  },
-  {
-    cat: 'coldtest',
-    badge: '🔬 COLD TEST (DIODO)',
-    title: 'Energia, Carga & Chaves (Referência de Bancada)',
-    checks: [
-      'Bateria (+): ~0.400 a 0.500 | Sense: >0.800 | Carga out: ~0.300 a 0.400.',
-      'Conector de carga: ~0.600 a 0.700 | Power (+): ~0.600 a 0.900 | RTC: ~0.400 a 0.500.'
-    ]
-  },
-  {
-    cat: 'coldtest',
-    badge: '⚡ HOT TEST (DCV)',
-    title: 'Tensões em Operação (Conferência Rápida)',
-    checks: [
-      'Bateria (+): ~3.7V | Saída carga: ~3.7V a 4.2V | Entrada USB: ~5V.',
-      'Display/Câmera Vcc: ~1.8V a 2.9V | Sinais ativos: ~0V a 1.8V.'
-    ]
-  }
-];
-
-window._iphoneGuideCat = window._iphoneGuideCat || 'all';
-
-function filterIphoneGuide(cat) {
-  window._iphoneGuideCat = cat;
-  renderIphoneGuide();
-}
-
-function renderIphoneGuide() {
-  const el = document.getElementById('iphone-guide-list');
-  if (!el) return;
-  const q = (document.getElementById('iphone-guide-search')?.value || '').toLowerCase().trim();
-  const filtered = IPHONE_ENGINEERING_DB.filter(item => {
-    const matchCat = window._iphoneGuideCat === 'all' || item.cat === window._iphoneGuideCat;
-    const hay = `${item.badge} ${item.title} ${item.checks.join(' ')}`.toLowerCase();
-    return matchCat && (!q || hay.includes(q));
-  });
-
-  el.innerHTML = filtered.map(item => `
-    <div class="p-4 rounded-2xl bg-slateDark-950 border border-slate-800 hover:border-sky-500/40 space-y-2.5 transition">
-      <div class="flex items-center justify-between gap-2">
-        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 font-extrabold text-[10px]">${item.badge}</span>
-      </div>
-      <h5 class="text-sm font-extrabold text-white">${item.title}</h5>
-      <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
-        ${item.checks.map(c => `<li>${c}</li>`).join('')}
-      </ul>
-    </div>
-  `).join('');
 }
 
 if (typeof openLabProSub === 'function') {
