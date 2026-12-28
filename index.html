@@ -7700,10 +7700,10 @@ document.addEventListener('DOMContentLoaded', () => {
       'Medir tensão no conector da bateria e conferir fusível, bobina e regulador na malha de carga.',
       'Se persistir após testar bateria e CI de carga, avaliar PMIC/reballing ou curto em consumo na placa.'
     ]
-  }
-    // ================= COMPATIBILIDADE 4 EM 1 + COLD/HOT TEST =================
+  ];
+
+// ================= COMPATIBILIDADE 4 EM 1 + COLD/HOT TEST =================
 if (typeof LAB_COMPAT_DEFAULT === 'undefined') {
-  var LAB_COMPAT_DEFAULT = [
     {
       cat: 'ci',
       code: 'COLD TEST • ENERGIA & CHAVES',
