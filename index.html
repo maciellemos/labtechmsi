@@ -872,6 +872,7 @@
         <button type="button" onclick="filterIphoneGuide('all')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-extrabold">🌐 Todos</button>
         <button type="button" onclick="filterIphoneGuide('fonte')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">⚡ Fonte</button>
         <button type="button" onclick="filterIphoneGuide('boot')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">🔋 Boot & NAND</button>
+        <button type="button" onclick="filterIphoneGuide('coldtest')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-amber-400 font-bold">🔬 Cold / Hot Test</button>
         <button type="button" onclick="filterIphoneGuide('circuito')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">🔬 Display / Face ID / USB</button>
       </div>
     </div>
@@ -7660,6 +7661,46 @@ function renderIphoneGuide() {
 document.addEventListener('DOMContentLoaded', () => {
   renderIphoneGuide();
 });
+    {
+    cat: 'coldtest',
+    badge: '🔬 COLD TEST (DIODO)',
+    title: 'Energia, Carga & Chaves (Referência de Bancada)',
+    checks: [
+      'Bateria (+): ~0.400 a 0.500 | Sense: acima de 0.800 | Carga out (+/-): ~0.300 a 0.400.',
+      'Conector de carga: ~0.600 a 0.700 | Chave Power (+): ~0.600 a 0.900 | RTC: ~0.400 a 0.500.',
+      'RX / TX de dados: ~0.600 a 0.700 (conferir sempre no boardview/esquema do modelo).'
+    ]
+  },
+  {
+    cat: 'coldtest',
+    badge: '🔬 COLD TEST (PERIFÉRICOS)',
+    title: 'Tela, Câmera, Áudio, SIM & SD (Referência de Bancada)',
+    checks: [
+      'Display e Câmera (alimentação): ~0.250 a 0.400 | Sinais: ~0.500 a 0.900.',
+      'Campainha/Alto-falante: ~0.300 a 0.600 | Fone (+/-): ~0.500 a 0.700 | Mic analógico: ~0.700 a 0.900.',
+      'Vibracall: ~0.400 a 0.500 | SIM (VSim): ~0.500 a 0.700 | MicroSD pinos dados: ~0.600 a 0.800.'
+    ]
+  },
+  {
+    cat: 'coldtest',
+    badge: '⚡ HOT TEST (DCV)',
+    title: 'Tensões em Operação (Conferência Rápida)',
+    checks: [
+      'Bateria (+): ~3.7V | Saída de carga para bateria: ~3.7V a 4.2V | Entrada USB: ~5V.',
+      'Alimentação Display/Câmera: ~1.8V a 2.9V | Sinais ativos: ~0V a 1.8V.',
+      'Chave Power (+): ~3.0V a 3.6V | SIM/SD/Áudio em uso: faixas típicas de 0V a 3.0V.'
+    ]
+  },
+  {
+    cat: 'coldtest',
+    badge: '🔋 FALHAS DE CARGA',
+    title: 'Checklist de Não Carrega / Carga Falsa',
+    checks: [
+      'Testar carregador/cabo e limpar oxidação ou pinos tortos do conector com álcool isopropílico.',
+      'Medir tensão no conector da bateria e conferir fusível, bobina e regulador na malha de carga.',
+      'Se persistir após testar bateria e CI de carga, avaliar PMIC/reballing ou curto em consumo na placa.'
+    ]
+  }
   </script>
 </body>
 </html>
