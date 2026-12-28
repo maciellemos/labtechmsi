@@ -7701,6 +7701,294 @@ document.addEventListener('DOMContentLoaded', () => {
       'Se persistir após testar bateria e CI de carga, avaliar PMIC/reballing ou curto em consumo na placa.'
     ]
   }
+    // ================= COMPATIBILIDADE 4 EM 1 + COLD/HOT TEST =================
+if (typeof LAB_COMPAT_DEFAULT === 'undefined') {
+  var LAB_COMPAT_DEFAULT = [
+    {
+      cat: 'ci',
+      code: 'COLD TEST • ENERGIA & CHAVES',
+      func: 'Referência Diodo (Bancada)',
+      models: ['Bateria (+): 0.400–0.500', 'Sense: >0.800', 'Carga out: 0.300–0.400', 'Conector carga: 0.600–0.700', 'Power (+): 0.600–0.900', 'RTC: 0.400–0.500', 'RX/TX: 0.600–0.700']
+    },
+    {
+      cat: 'ci',
+      code: 'COLD TEST • PERIFÉRICOS',
+      func: 'Referência Diodo (Bancada)',
+      models: ['Display/Câm Vcc: 0.250–0.400', 'Sinais: 0.500–0.900', 'Campainha: 0.300–0.600', 'Fone (+/-): 0.500–0.700', 'Mic analógico: 0.700–0.900', 'Vibra: 0.400–0.500', 'SIM VSim: 0.500–0.700', 'SD: 0.600–0.800']
+    },
+    {
+      cat: 'ci',
+      code: 'HOT TEST • TENSÕES DCV',
+      func: 'Conferência em Operação',
+      models: ['Bateria (+): ~3.7V', 'Saída carga: 3.7V–4.2V', 'USB: ~5V', 'Display/Câm Vcc: 1.8V–2.9V', 'Sinais ativos: 0V–1.8V', 'Power (+): 3.0V–3.6V', 'SIM/SD/Áudio: 0V–3.0V']
+    },
+    {
+      cat: 'ci',
+      code: 'FALHA DE CARGA / CARGA FALSA',
+      func: 'Triagem Rápida',
+      models: ['Testar carregador/cabo', 'Limpar IPA no conector', 'Medir VBAT', 'Checar fusível/bobina/regulador', 'Avaliar CI Carga / PMIC / Curto']
+    },
+    {
+      cat: 'conector',
+      code: 'Tipo-C 16 Pinos (Samsung A)',
+      func: 'Conector de Carga USB-C',
+      models: ['Galaxy A20', 'A30', 'A30s', 'A50', 'A51', 'A70', 'A71', 'A12']
+    },
+    {
+      cat: 'conector',
+      code: 'Tipo-C 16 Pinos (Xiaomi Note)',
+      func: 'Conector de Carga USB-C',
+      models: ['Redmi Note 7', 'Note 8', 'Note 8 Pro', 'Note 9', 'Note 9S', 'Note 10', 'Note 11']
+    },
+    {
+      cat: 'conector',
+      code: 'Micro-USB V8 5 Pinos',
+      func: 'Conector de Carga V8',
+      models: ['Galaxy A10', 'A01', 'J4+', 'J6+', 'J5 Prime', 'J7 Prime', 'Moto E6s']
+    }
+  ];
+}
+
+window._compatCat = window._compatCat || 'all';
+
+function _escCompat(str) {
+  if (typeof escapeHTML === 'function') return escapeHTML(str);
+  return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function getCompatDB() {
+  try {
+    const custom = JSON.parse(localStorage.getItem('labtech_compat_custom') || '[]');
+    return [...custom, ...LAB_COMPAT_DEFAULT];
+  } catch {
+    return LAB_COMPAT_DEFAULT;
+  }
+}
+
+function setCompatCat(cat) {
+  window._compatCat = cat;
+  ['all', 'ci', 'pelicula', 'bateria', 'conector'].forEach(c => {
+    const btn = document.getElementById(`compat-cat-${c}`);
+    if (!btn) return;
+    btn.className = c === cat
+      ? 'px-3.5 py-1.5 rounded-lg bg-purple-500 text-slate-950 font-extrabold transition'
+      : 'px-3.5 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-purple-400 font-bold transition';
+  });
+  renderCompatDisplay();
+}
+
+function addCompatItem() {
+  const cat = document.getElementById('compat-new-cat')?.value || 'ci';
+  const code = (document.getElementById('compat-new-code')?.value || '').trim();
+  const func = (document.getElementById('compat-new-func')?.value || '').trim();
+  const modelsRaw = (document.getElementById('compat-new-models')?.value || '').trim();
+  if (!code || !modelsRaw) {
+    alert('Preencha pelo menos o Código/Grupo e os Modelos Compatíveis.');
+    return;
+  }
+  const models = modelsRaw.split(',').map(s => s.trim()).filter(Boolean);
+  const custom = JSON.parse(localStorage.getItem('labtech_compat_custom') || '[]');
+  custom.unshift({ cat, code, func: func || 'Compatibilidade', models });
+  localStorage.setItem('labtech_compat_custom', JSON.stringify(custom));
+
+  document.getElementById('compat-new-code').value = '';
+  document.getElementById('compat-new-func').value = '';
+  document.getElementById('compat-new-models').value = '';
+  document.getElementById('compat-add-box')?.classList.add('hidden');
+  renderCompatDisplay();
+}
+
+function askCompatToAi(queryText) {
+  const prompt = `Preciso de tabela de compatibilidade de bancada (película, bateria, conector de carga ou CI equivalente de sucata) para: "${queryText}". Liste os modelos compatíveis mais comuns no Brasil.`;
+  if (typeof openLabProSub === 'function') openLabProSub('ai');
+  const inp = document.getElementById('lab-ai-input') || document.getElementById('diag-notes');
+  if (inp) inp.value = prompt;
+}
+
+function renderCompatDisplay() {
+  const el = document.getElementById('compat-results');
+  if (!el) return;
+  const q = (document.getElementById('compat-search')?.value || '').toLowerCase().trim();
+  const db = getCompatDB();
+
+  const filtered = db.filter(item => {
+    const matchCat = window._compatCat === 'all' || item.cat === window._compatCat;
+    const hay = `${item.code} ${item.func} ${item.models.join(' ')}`.toLowerCase();
+    return matchCat && (!q || hay.includes(q));
+  });
+
+  if (!filtered.length) {
+    const safeQ = _escCompat(q).replace(/'/g, "\\'");
+    el.innerHTML = `
+      <div class="col-span-full p-5 rounded-2xl bg-slateDark-950 border border-slate-800 text-center space-y-3">
+        <p class="text-slate-300 text-sm">Nenhum item encontrado na sua base para <strong class="text-purple-300">"${_escCompat(q)}"</strong>.</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button type="button" onclick="askCompatToAi('${safeQ}')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold transition">🤖 Consultar na IA</button>
+          <a href="https://pelicula.fun/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-300 font-bold transition">🛡️ Buscar no Pelicula.fun ↗</a>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const badgeMap = {
+    ci: { label: '🧠 CI / SUCATA', cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' },
+    pelicula: { label: '🛡️ PELÍCULA', cls: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+    bateria: { label: '🔋 BATERIA', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+    conector: { label: '🔌 CONECTOR', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' }
+  };
+
+  el.innerHTML = filtered.map(item => {
+    const b = badgeMap[item.cat] || badgeMap.ci;
+    const pills = item.models.map(m => `<span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-slate-200 text-[11px] font-medium">${_escCompat(m)}</span>`).join('');
+    const safeTitle = `${item.code} (${item.func})`.replace(/'/g, "\\'");
+    return `
+      <div class="p-4 rounded-2xl bg-slateDark-950 border border-slate-800 hover:border-purple-500/40 flex flex-col justify-between gap-3 transition">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${b.cls}">${b.label}</span>
+            <span class="text-[11px] text-slate-400 font-semibold">${_escCompat(item.func)}</span>
+          </div>
+          <h5 class="text-base font-extrabold text-white tracking-tight">${_escCompat(item.code)}</h5>
+          <div class="flex flex-wrap gap-1.5 pt-1">${pills}</div>
+        </div>
+        <div class="pt-2 border-t border-slate-800/80 flex justify-between items-center">
+          <span class="text-[10px] text-slate-500">${item.models.length} itens</span>
+          <button type="button" onclick="askCompatToAi('${_escCompat(safeTitle)}')" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 font-bold text-[11px] transition">🤖 Mais detalhes na IA</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ================= ENGENHARIA & DIAGNÓSTICO IPHONE =================
+const IPHONE_ENGINEERING_DB = [
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: 0mA',
+    title: 'Consumo 0mA ao apertar Power (PMU não acorda)',
+    checks: [
+      'Medir alimentação primária da PMU: PP_VDD_MAIN (U3300) e PP_VDD_BOOST (U3100).',
+      'Checar sinal de 1.8V do botão Power (ao pressionar, aterra o pino H14).',
+      'Verificar cristal de clock Y3000 da PMU.'
+    ]
+  },
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: 0~40mA',
+    title: 'Consumo 0 a 40mA (PMU OK • CPU não trabalha)',
+    checks: [
+      'Checar sinal de Reset de 1.8V da CPU — se ausente, avaliar reballing CPU.',
+      'Verificar cristal de clock Y1000 da CPU.',
+      'Medir as 16 linhas de alimentação baixa da CPU em busca de curto ou falha na PMU.'
+    ]
+  },
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: 50~80mA',
+    title: 'Consumo 50 a 80mA (PMU e CPU OK • Falha na NAND)',
+    checks: [
+      'Conectar ao PC e verificar modo DFU no 3uTools.',
+      'Remover a NAND e testar detecção USB; se voltar, substituir NAND e restaurar.',
+      'Se não detectar, checar malhas de controle USB (Hydra/U6300).'
+    ]
+  },
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: >200mA',
+    title: 'Consumo acima de 200mA ao ligar (Curto secundário LDO)',
+    checks: [
+      'Indica curto em uma das 30 linhas LDO/BUCK de baixa tensão da PMU.',
+      'Usar condução reversa, breu (rosin) ou câmera térmica para localizar o componente.'
+    ]
+  },
+  {
+    cat: 'boot',
+    badge: '🔋 SEQUÊNCIA POWER-ON',
+    title: 'Caminho do Boot: Bateria → PMU → CPU → NAND',
+    checks: [
+      'J3200 → PP_BATT_VCC → U3300 (PP_VDD_MAIN) → U3100 (PP_VDD_BOOST).',
+      'Power aterra 1.8V (H14) → PMU libera LDO/BUCK + Reset CPU → CPU checa I2C e acorda NAND.'
+    ]
+  },
+  {
+    cat: 'circuito',
+    badge: '📱 DISPLAY OLED (J5700)',
+    title: 'iPhone X+ Display (OLED sem Backlight)',
+    checks: [
+      'Alimentações: PP1V8_DISPLAY_CONN, PP3V0_DISPLAY_CONN, PP1V0_DISPLAY_CONN e PP_VDD_MAIN.',
+      'Sinais: Reset CPU 1.8V, AMUX, PANICB, Interrupt, Sync e linhas MIPI.'
+    ]
+  },
+  {
+    cat: 'coldtest',
+    badge: '🔬 COLD TEST (DIODO)',
+    title: 'Energia, Carga & Chaves (Referência de Bancada)',
+    checks: [
+      'Bateria (+): ~0.400 a 0.500 | Sense: >0.800 | Carga out: ~0.300 a 0.400.',
+      'Conector de carga: ~0.600 a 0.700 | Power (+): ~0.600 a 0.900 | RTC: ~0.400 a 0.500.'
+    ]
+  },
+  {
+    cat: 'coldtest',
+    badge: '⚡ HOT TEST (DCV)',
+    title: 'Tensões em Operação (Conferência Rápida)',
+    checks: [
+      'Bateria (+): ~3.7V | Saída carga: ~3.7V a 4.2V | Entrada USB: ~5V.',
+      'Display/Câmera Vcc: ~1.8V a 2.9V | Sinais ativos: ~0V a 1.8V.'
+    ]
+  }
+];
+
+window._iphoneGuideCat = window._iphoneGuideCat || 'all';
+
+function filterIphoneGuide(cat) {
+  window._iphoneGuideCat = cat;
+  renderIphoneGuide();
+}
+
+function renderIphoneGuide() {
+  const el = document.getElementById('iphone-guide-list');
+  if (!el) return;
+  const q = (document.getElementById('iphone-guide-search')?.value || '').toLowerCase().trim();
+  const filtered = IPHONE_ENGINEERING_DB.filter(item => {
+    const matchCat = window._iphoneGuideCat === 'all' || item.cat === window._iphoneGuideCat;
+    const hay = `${item.badge} ${item.title} ${item.checks.join(' ')}`.toLowerCase();
+    return matchCat && (!q || hay.includes(q));
+  });
+
+  el.innerHTML = filtered.map(item => `
+    <div class="p-4 rounded-2xl bg-slateDark-950 border border-slate-800 hover:border-sky-500/40 space-y-2.5 transition">
+      <div class="flex items-center justify-between gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 font-extrabold text-[10px]">${item.badge}</span>
+      </div>
+      <h5 class="text-sm font-extrabold text-white">${item.title}</h5>
+      <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+        ${item.checks.map(c => `<li>${c}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+}
+
+if (typeof openLabProSub === 'function') {
+  const _origOpenLabProSub = openLabProSub;
+  openLabProSub = function(sub) {
+    _origOpenLabProSub(sub);
+    ['compat', 'iphoneguide'].forEach(extra => {
+      const panel = document.getElementById(`labpro-${extra}`);
+      const btn = document.getElementById(`labpro-btn-${extra}`);
+      if (panel) panel.classList.toggle('hidden', sub !== extra);
+      if (btn && sub === extra) {
+        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs transition';
+      }
+    });
+    if (sub === 'compat') renderCompatDisplay();
+    if (sub === 'iphoneguide') renderIphoneGuide();
+  };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderCompatDisplay();
+  renderIphoneGuide();
+});
   </script>
 </body>
 </html>
