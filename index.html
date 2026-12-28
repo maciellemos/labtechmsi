@@ -549,36 +549,67 @@
       </div>
     </div>
 
-    <!-- ABAS DO DASHBOARD -->
-    <div class="flex flex-wrap gap-2 mb-6">
-      <button type="button" id="tab-btn-overview"    onclick="switchBenchTab('overview')"    class="bench-tab-btn px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs transition">📊 Visão Geral & BI</button>
-      <button type="button" id="tab-btn-orders"      onclick="switchBenchTab('orders')"      class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🛠️ Ordens de Serviço (OS)</button>
-      <button type="button" id="tab-btn-trade"       onclick="switchBenchTab('trade')"       class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🛒 Compras, Vendas & Store</button>
-      <button type="button" id="tab-btn-knowledge"   onclick="switchBenchTab('knowledge')"   class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🧠 Base de Defeitos</button>
-      <button type="button" id="tab-btn-techlab"     onclick="switchBenchTab('techlab')"     class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🔓 Desbloqueios, Películas & Benchmark</button>
-      <button type="button" id="tab-btn-finance"     onclick="switchBenchTab('finance')"     class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 text-slate-300 font-semibold text-xs transition">💰 Caixa & Peças</button>
-      <button type="button" id="tab-btn-catalog"     onclick="switchBenchTab('catalog')"     class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 text-slate-300 font-semibold text-xs transition">📋 Catálogo</button>
-      <button type="button" id="tab-btn-returns"     onclick="switchBenchTab('returns')"     class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🔄 Retornos & Garantia</button>
-      <button type="button" id="tab-btn-drive"       onclick="switchBenchTab('drive')"       class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 text-slate-300 font-semibold text-xs transition">☁️ Acervo Drive (5TB)</button>
-      <button type="button" id="tab-btn-courses"     onclick="switchBenchTab('courses')"     class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🎓 Meus Cursos</button>
-      <button type="button" id="tab-btn-ailab"       onclick="switchBenchTab('ailab')"       class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">🧠 Bancada IA, YouTube & Recibos</button>
-      <button type="button" id="tab-btn-checklists"  onclick="switchBenchTab('checklists')"  class="bench-tab-btn px-4 py-2 rounded-xl bg-slateDark-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">✅ Checklists & Bancada</button>
-      <button type="button" id="tab-btn-investments" onclick="switchBenchTab('investments')" class="bench-tab-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">🚀 Investimentos & Metas</button>
-      <button type="button" id="tab-btn-suppliers"   onclick="switchBenchTab('suppliers')"   class="bench-tab-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">🏪 Fornecedores & Cotação</button>
-    <button type="button" id="tab-btn-pdv" onclick="switchBenchTab('pdv')" class="bench-tab-btn px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-extrabold text-xs transition">⚡ PDV Express</button>
-   <button type="button" id="tab-btn-labpro" onclick="switchBenchTab('labpro')" class="bench-tab-btn px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/50 text-cyan-300 font-extrabold text-xs transition">🔬 Lab PRO (Boardview • PanicFull • ADB)</button>
+ <!-- NAVEGAÇÃO EM 2 NÍVEIS (4 PILARES + SUB-ABAS) -->
+<div class="mb-5 space-y-2.5">
+  <!-- NÍVEL 1: 4 PILARES PRINCIPAIS + TOGGLE DE SETORES -->
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap gap-2">
+      <button type="button" id="pillar-btn-gestao" onclick="openNavPillar('gestao', 'overview')" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs transition">📊 Gestão & Loja</button>
+      <button type="button" id="pillar-btn-balcao" onclick="openNavPillar('balcao', 'orders')" class="px-4 py-2 rounded-xl bg-slateDark-900 border border-slate-700 text-slate-200 hover:border-amber-500/50 font-bold text-xs transition">🛠️ Balcão & OS</button>
+      <button type="button" id="pillar-btn-bancada" onclick="openNavPillar('bancada', 'labpro')" class="px-4 py-2 rounded-xl bg-slateDark-900 border border-slate-700 text-slate-200 hover:border-cyan-500/50 font-bold text-xs transition">🔬 Bancada Técnica</button>
+      <button type="button" id="pillar-btn-acervo" onclick="openNavPillar('acervo', 'drive')" class="px-4 py-2 rounded-xl bg-slateDark-900 border border-slate-700 text-slate-200 hover:border-purple-500/50 font-bold text-xs transition">📚 Acervo & IA</button>
+    </div>
+    <button type="button" onclick="document.getElementById('sector-filter-bar').classList.toggle('hidden')" class="px-3 py-2 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-cyan-500/40 text-slate-400 hover:text-cyan-300 font-bold text-xs transition">
+      🎛️ Filtrar Setores
+    </button>
+  </div>
+
+  <!-- NÍVEL 2: SUB-ABAS DO PILAR ATIVO -->
+  <div class="p-2.5 rounded-2xl bg-slateDark-950/90 border border-slate-800">
+    <!-- PILAR 1: GESTÃO & LOJA -->
+    <div id="pillar-group-gestao" class="flex flex-wrap gap-2">
+      <button type="button" id="tab-btn-overview" onclick="switchBenchTab('overview')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs transition">📊 Visão Geral & BI</button>
+      <button type="button" id="tab-btn-finance" onclick="switchBenchTab('finance')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">💰 Caixa & Peças</button>
+      <button type="button" id="tab-btn-trade" onclick="switchBenchTab('trade')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🛒 Compras, Vendas & Store</button>
+      <button type="button" id="tab-btn-catalog" onclick="switchBenchTab('catalog')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">📋 Catálogo</button>
+      <button type="button" id="tab-btn-suppliers" onclick="switchBenchTab('suppliers')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🏪 Fornecedores & Cotação</button>
+      <button type="button" id="tab-btn-investments" onclick="switchBenchTab('investments')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🚀 Investimentos & Metas</button>
     </div>
 
-    <!-- BARRA DE SETORES -->
-    <div class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slateDark-950/90 border border-slate-800 mb-6">
-      <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">Setores:</span>
-      <button type="button" onclick="selectSector('all')"         class="sector-pill px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold text-xs">🌐 Todos</button>
-      <button type="button" onclick="selectSector('celular')"     class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">📱 Celular</button>
-      <button type="button" onclick="selectSector('informatica')" class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">💻 Informática</button>
-      <button type="button" onclick="selectSector('software')"    class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">💿 Software</button>
-      <button type="button" onclick="selectSector('reparos')"     class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">🔧 Reparos & Checklists</button>
-      <button type="button" onclick="selectSector('gestao')"      class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">💼 Gestão & Financeiro</button>
+    <!-- PILAR 2: BALCÃO & OS -->
+    <div id="pillar-group-balcao" class="hidden flex flex-wrap gap-2">
+      <button type="button" id="tab-btn-orders" onclick="switchBenchTab('orders')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🛠️ Ordens de Serviço (OS)</button>
+      <button type="button" id="tab-btn-pdv" onclick="switchBenchTab('pdv')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-extrabold text-xs transition">⚡ PDV Express</button>
+      <button type="button" id="tab-btn-checklists" onclick="switchBenchTab('checklists')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">✅ Checklists & Bancada</button>
+      <button type="button" id="tab-btn-returns" onclick="switchBenchTab('returns')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🔄 Retornos & Garantia</button>
     </div>
+
+    <!-- PILAR 3: BANCADA TÉCNICA -->
+    <div id="pillar-group-bancada" class="hidden flex flex-wrap gap-2">
+      <button type="button" id="tab-btn-labpro" onclick="switchBenchTab('labpro')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/50 text-cyan-300 font-extrabold text-xs transition">🔬 Lab PRO (Boardview • PanicFull • ADB)</button>
+      <button type="button" id="tab-btn-knowledge" onclick="switchBenchTab('knowledge')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🧠 Base de Defeitos</button>
+      <button type="button" id="tab-btn-techlab" onclick="switchBenchTab('techlab')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🔓 Desbloqueios, Películas & Benchmark</button>
+    </div>
+
+    <!-- PILAR 4: ACERVO & IA -->
+    <div id="pillar-group-acervo" class="hidden flex flex-wrap gap-2">
+      <button type="button" id="tab-btn-drive" onclick="switchBenchTab('drive')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">☁️ Acervo Drive (5TB)</button>
+      <button type="button" id="tab-btn-courses" onclick="switchBenchTab('courses')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🎓 Meus Cursos</button>
+      <button type="button" id="tab-btn-ailab" onclick="switchBenchTab('ailab')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🧠 Bancada IA, YouTube & Recibos</button>
+    </div>
+  </div>
+
+  <!-- BARRA DE SETORES (RECOLHÍVEL) -->
+  <div id="sector-filter-bar" class="hidden flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-slateDark-950/90 border border-slate-800">
+    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">Setores:</span>
+    <button type="button" onclick="selectSector('all')" class="sector-pill px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold text-xs">🌐 Todos</button>
+    <button type="button" onclick="selectSector('celular')" class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">📱 Celular</button>
+    <button type="button" onclick="selectSector('informatica')" class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">💻 Informática</button>
+    <button type="button" onclick="selectSector('software')" class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">💿 Software</button>
+    <button type="button" onclick="selectSector('reparos')" class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">🛠️ Reparos & Checklists</button>
+    <button type="button" onclick="selectSector('gestao')" class="sector-pill px-3 py-1.5 rounded-lg bg-slateDark-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">💼 Gestão & Financeiro</button>
+  </div>
+</div>
     <!-- ==================== ABA: LAB PRO (BOARDVIEW PRO + PANICFULL + ADB + MALHAS) ==================== -->
     <div id="bench-tab-labpro" class="bench-tab-content hidden space-y-6">
       <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
@@ -7396,6 +7427,24 @@ labAiSend = async function() {
 
     return _prevLabAiSend();
   };
+    function openNavPillar(pillar, defaultTab) {
+  const pillars = ['gestao', 'balcao', 'bancada', 'acervo'];
+  pillars.forEach(p => {
+    const group = document.getElementById(`pillar-group-${p}`);
+    const btn = document.getElementById(`pillar-btn-${p}`);
+    if (group) group.classList.toggle('hidden', p !== pillar);
+    if (btn) {
+      if (p === pillar) {
+        btn.className = 'px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs transition';
+      } else {
+        btn.className = 'px-4 py-2 rounded-xl bg-slateDark-900 border border-slate-700 text-slate-200 hover:border-cyan-500/50 font-bold text-xs transition';
+      }
+    }
+  });
+  if (defaultTab && typeof switchBenchTab === 'function') {
+    switchBenchTab(defaultTab);
+  }
+}
   </script>
 </body>
 </html>
