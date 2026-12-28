@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- LABTECH_MSI | manutenção incremental v1.1 | 28/12/2026 -->
+<!-- LABTECH_MSI | manutenção incremental v1.5 | 28/12/2026 -->
 <html lang="pt-BR" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
@@ -874,6 +874,7 @@
         <button type="button" onclick="filterIphoneGuide('fonte')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">⚡ Fonte</button>
         <button type="button" onclick="filterIphoneGuide('boot')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">🔋 Boot & NAND</button>
         <button type="button" onclick="filterIphoneGuide('coldtest')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-amber-400 font-bold">🔬 Cold / Hot Test</button>
+        <button type="button" onclick="filterIphoneGuide('carga')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-emerald-400 font-bold">🔌 Falhas de Carga</button>
         <button type="button" onclick="filterIphoneGuide('circuito')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">🔬 Display / Face ID / USB</button>
       </div>
     </div>
@@ -5871,80 +5872,27 @@ async function submitPdvOrder() {
 function printLastPdvReceipt() {
   if (!lastPdvOrderData) return alert('Gere uma Ordem de Serviço primeiro.');
   const d = lastPdvOrderData;
-  const itemsRows = d.items.map(it =>
-    `<tr><td style="padding:3px 0;">${escapeHTML(it.name)}</td><td style="text-align:right;padding:3px 0;">${formatCurrency(it.sell)}</td></tr>`
+  const itemsRows = (Array.isArray(d.items) ? d.items : []).map(it =>
+    `<tr><td style="padding:3px 0;">${escapeHTML(it.name || '')}</td><td style="text-align:right;padding:3px 0;">${formatCurrency(Number(it.sell) || 0)}</td></tr>`
   ).join('');
-  const laborRow = d.extraLabor > 0
-    ? `<tr><td style="padding:3px 0;">Mão de Obra Técnica</td><td style="text-align:right;padding:3px 0;">${formatCurrency(d.extraLabor)}</td></tr>`
+  const laborRow = Number(d.extraLabor) > 0
+    ? `<tr><td style="padding:3px 0;">Mão de Obra Extra</td><td style="text-align:right;padding:3px 0;">${formatCurrency(Number(d.extraLabor))}</td></tr>`
     : '';
 
-  const win = window.open('', '_blank', 'width=340,height=600');
-  win.document.write(`
-    <html>
-      <head>
-        <title>Cupom ${d.osId}</title>
-        <style>
-          body { font-family: 'Courier New', monospace; width: 270px; margin: 0 auto; padding: 10px; color: #000; font-size: 12px; }
-          .center { text-align: center; }
-          .bold { font-weight: bold; }
-          .line { border-top: 1px dashed #000; margin: 8px 0; }
-          table { width: 100%; border-collapse: collapse; font-size: 11px; }
-        </style>
-      </head>
-      <body onload="window.print(); setTimeout(() => window.close(), 500);">
-        <div class="center bold" style="font-size:15px;">LABTECH_MSI</div>
-        <div class="center" style="font-size:10px;">Assistência Técnica Especializada</div>
-        <div class="center" style="font-size:10px;">Rua 8 de Dezembro - Ceará-Mirim/RN</div>
-        <div class="center" style="font-size:10px;">WhatsApp: (84) 99121-6849</div>
-        <div class="line"></div>
-        <div class="center bold" style="font-size:13px;">COMPROVANTE DE OS: ${d.osId}</div>
-        <div class="center" style="font-size:10px;">${d.date}</div>
-        <div class="line"></div>
-        <div><span class="bold">Cliente:</span> ${escapeHTML(d.client)}</div>
-        <div><span class="bold">Fone:</span> ${escapeHTML(d.phone)}</div>
-        <div><span class="bold">Aparelho:</span> ${escapeHTML(d.model)}</div>
-        <div><span class="bold">Status:</span> ${escapeHTML(d.status)}</div>
-        <div><span class="bold">Defeito:</span> ${escapeHTML(d.issue)}</div>
-        ${d.solution ? `<div><span class="bold">Serviço:</span> ${escapeHTML(d.solution)}</div>` : ''}
-        <div class="line"></div>
-        <table>
-          <thead><tr><th style="text-align:left;">Descrição</th><th style="text-align:right;">Valor</th></tr></thead>
-          <tbody>
-            ${itemsRows || '<tr><td colspan="2">Avaliação / Serviço Técnico</td></tr>'}
-            ${laborRow}
-          </tbody>
-        </table>
-        <div class="line"></div>
-        <div style="display:flex;justify-content:space-between;font-size:14px;" class="bold">
-          <span>TOTAL:</span>
-          <span>${formatCurrency(d.grandTotal)}</span>
-        </div>
-        <div class="line"></div>
-        <div class="center" style="font-size:10px;">Garantia de 90 dias sobre o serviço executado.</div>
-        <div class="center" style="font-size:10px;margin-top:4px;">Acompanhe online em nosso portal!</div>
-        <br><br>
-        <div class="center">___________________________</div>
-        <div class="center" style="font-size:10px;">Assinatura do Cliente</div>
-      </body>
-    </html>
-  `);
+  const win = window.open('', '_blank', 'width=420,height=640');
+  if (!win) return alert('Permita pop-ups para imprimir o cupom térmico.');
+
+  win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cupom ${escapeHTML(d.osId || '')}</title><style>body{font-family:monospace;padding:16px;max-width:320px;margin:auto;color:#111}table{width:100%;border-collapse:collapse;font-size:12px}.line{border-top:1px dashed #333;margin:10px 0}</style></head><body><strong>LABTECH_MSI</strong><br><small>${escapeHTML(d.date || '')}</small><div class="line"></div><div><strong>OS:</strong> ${escapeHTML(d.osId || '')}<br><strong>Cliente:</strong> ${escapeHTML(d.client || '')}<br><strong>Modelo:</strong> ${escapeHTML(d.model || '')}<br><strong>Defeito:</strong> ${escapeHTML(d.issue || '')}</div><div class="line"></div><table>${itemsRows}${laborRow}</table><div class="line"></div><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL</span><span>${formatCurrency(Number(d.grandTotal) || 0)}</span></div><div class="line"></div><small>Garantia conforme condições informadas na ordem de serviço.</small><script>window.onload=()=>window.print();<\/script></body></html>`);
   win.document.close();
 }
 
 function sendLastPdvWhatsApp() {
   if (!lastPdvOrderData) return alert('Gere uma Ordem de Serviço primeiro.');
   const d = lastPdvOrderData;
-  const cleanPhone = d.phone.replace(/\D/g, '');
-  const fullPhone = cleanPhone.startsWith('55') ? cleanPhone : '55' + cleanPhone;
-  const msg = `Olá, *${d.client}*! 👋\n\nSegue o comprovante da sua Ordem de Serviço na *LABTECH_MSI*:\n\n` +
-    `📋 *OS:* ${d.osId}\n` +
-    `📱 *Equipamento:* ${d.model}\n` +
-    `⚠️ *Defeito:* ${d.issue}\n` +
-    (d.solution ? `🛠️ *Serviço/Peças:* ${d.solution}\n` : '') +
-    `📌 *Status:* ${d.status}\n` +
-    `💰 *Valor Total:* ${formatCurrency(d.grandTotal)}\n\n` +
-    `Você pode consultar o andamento e PIX a qualquer momento pelo nosso portal oficial:\n${window.location.origin + window.location.pathname}`;
-  window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+  const digits = String(d.phone || '').replace(/\D/g, '');
+  const phone = digits ? (digits.startsWith('55') ? digits : '55' + digits) : WHATSAPP_NUMBER;
+  const msg = `*LABTECH_MSI — Cupom de Atendimento*\n*OS:* ${d.osId || ''}\n*Cliente:* ${d.client || ''}\n*Equipamento:* ${d.model || ''}\n*Serviço:* ${d.solution || d.issue || ''}\n*Total:* ${formatCurrency(Number(d.grandTotal) || 0)}`;
+  window.open(`https://api.whatsapp.com/send/?phone=${phone}&text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
 }
 
 
@@ -5997,6 +5945,7 @@ function openLabProSub(sub) {
   if (sub === 'compat' && typeof renderCompatDisplay === 'function') renderCompatDisplay();
   if (sub === 'iphoneguide' && typeof renderIphoneGuide === 'function') renderIphoneGuide();
 }
+window.openLabProSub = openLabProSub;
 
     // --- 1. BOARDVIEW PRO ---
     const BV_STORAGE_KEY = 'labtech_bv_boards_v2';
@@ -7517,6 +7466,7 @@ labAiSend = async function() {
     switchBenchTab(defaultTab);
   }
 }
+window.openNavPillar = openNavPillar;
     // ================= ENGENHARIA & DIAGNÓSTICO IPHONE =================
 const IPHONE_ENGINEERING_DB = [
   {
@@ -7639,8 +7589,21 @@ function renderIphoneGuide() {
   const el = document.getElementById('iphone-guide-list');
   if (!el) return;
   const q = (document.getElementById('iphone-guide-search')?.value || '').toLowerCase().trim();
-  const filtered = IPHONE_ENGINEERING_DB.filter(item => {
-    const hay = `${item.badge} ${item.title} ${item.checks.join(' ')}`.toLowerCase();
+
+  // Reaproveita as referências já cadastradas na seção Compatibilidade,
+  // sem duplicar nem inventar valores técnicos.
+  const referenceItems = (typeof LAB_COMPAT_DEFAULT !== 'undefined' ? LAB_COMPAT_DEFAULT : [])
+    .filter(item => /COLD TEST|HOT TEST|FALHA DE CARGA/i.test(item.code))
+    .map(item => ({
+      cat: /FALHA DE CARGA/i.test(item.code) ? 'carga' : 'coldtest',
+      badge: item.code,
+      title: item.func,
+      checks: Array.isArray(item.models) ? item.models : []
+    }));
+
+  const allItems = [...IPHONE_ENGINEERING_DB, ...referenceItems];
+  const filtered = allItems.filter(item => {
+    const hay = `${item.badge} ${item.title} ${(item.checks || []).join(' ')}`.toLowerCase();
     const matchCat =
       window._iphoneGuideCat === 'all' ||
       item.cat === window._iphoneGuideCat ||
@@ -7828,22 +7791,17 @@ function renderCompatDisplay() {
   }).join('');
 }
 
-if (typeof openLabProSub === 'function') {
-  const _origOpenLabProSub = openLabProSub;
-  openLabProSub = function(sub) {
-    _origOpenLabProSub(sub);
-    ['compat', 'iphoneguide'].forEach(extra => {
-      const panel = document.getElementById(`labpro-${extra}`);
-      const btn = document.getElementById(`labpro-btn-${extra}`);
-      if (panel) panel.classList.toggle('hidden', sub !== extra);
-      if (btn && sub === extra) {
-        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs transition';
-      }
-    });
-    if (sub === 'compat') renderCompatDisplay();
-    if (sub === 'iphoneguide') renderIphoneGuide();
-  };
-}
+
+// Exportações explícitas para os handlers inline do HTML.
+window.printLastPdvReceipt = printLastPdvReceipt;
+window.sendLastPdvWhatsApp = sendLastPdvWhatsApp;
+window.openLabProSub = openLabProSub;
+window.openNavPillar = openNavPillar;
+window.filterIphoneGuide = filterIphoneGuide;
+window.renderIphoneGuide = renderIphoneGuide;
+window.setCompatCat = setCompatCat;
+window.renderCompatDisplay = renderCompatDisplay;
+window.addCompatItem = addCompatItem;
 
 document.addEventListener('DOMContentLoaded', () => {
   renderCompatDisplay();
@@ -7852,4 +7810,3 @@ document.addEventListener('DOMContentLoaded', () => {
   </script>
 </body>
 </html>
-  
