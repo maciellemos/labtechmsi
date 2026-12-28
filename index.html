@@ -701,13 +701,8 @@
             <button type="button" onclick="loadSamplePanic()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Carregar Exemplo</button>
           </div>
           <textarea id="panic-input" rows="6" placeholder="Cole aqui o texto do arquivo panic-full-XXXX.ips do iPhone..." class="w-full p-3 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-200 text-xs font-mono"></textarea>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="analyzePanicFull()" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-extrabold text-xs transition">🔎 Analisar Causa Provável</button>
-            <button type="button" onclick="sendPanicToAi()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs transition">🤖 Mandar p/ Especialista IA</button>
-          </div>
-          <p class="text-[11px] text-amber-300">O log será sanitizado e preparado na IA para sua revisão. O envio só ocorre quando você clicar manualmente em Enviar na conversa.</p>
+          <button type="button" onclick="analyzePanicFull()" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-extrabold text-xs transition">🔎 Analisar Causa Provável</button>
           <div id="panic-result" class="space-y-2 text-xs"></div>
-          <div id="panic-ai-status" class="text-xs text-slate-400" aria-live="polite"></div>
         </div>
       </div>
 
@@ -1853,20 +1848,7 @@
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div id="labtech-maintenance-bot" class="glass-card rounded-2xl p-5 sm:p-6 border border-emerald-500/35 space-y-4 mb-6">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <div><h3 class="font-bold text-white text-lg">🧠 BOT DE MANUTENÇÃO LABTECH</h3><p class="text-xs text-slate-400">Central de apoio integrada às OS e à bancada técnica. A análise é preparada para a IA já existente.</p></div>
-    <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-extrabold">MÓDULO INICIAL</span>
-  </div>
-  <div class="grid md:grid-cols-2 gap-3">
-    <label class="text-xs text-slate-300 space-y-1">Vincular Ordem de Serviço<select id="maintbot-os-select" onchange="labMaintBotLoadOS()" class="w-full px-3 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white"><option value="">Selecione uma OS ativa...</option></select></label>
-    <div class="text-xs text-slate-300 space-y-1">Contexto da OS selecionada<div id="maintbot-os-summary" class="min-h-[42px] p-3 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-400">Selecione uma OS para carregar modelo, defeito e status.</div></div>
-  </div>
-  <label class="block text-xs text-slate-300 space-y-1">Anotações da bancada (medições, consumo, testes já realizados)<textarea id="maintbot-notes" rows="3" placeholder="Ex.: fonte assimétrica 0,08 A; linha VPH_PWR em curto; aquecimento próximo ao PMIC..." class="w-full px-3 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-xs"></textarea></label>
-  <div class="flex flex-wrap gap-2"><button type="button" onclick="labMaintBotPrepareAnalysis()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">🤖 Preparar análise técnica</button><button type="button" onclick="labMaintBotClear()" class="px-4 py-2.5 rounded-xl bg-slateDark-800 border border-slate-700 text-slate-300 font-bold text-xs">Limpar contexto</button></div>
-  <p id="maintbot-feedback" class="text-[11px] text-slate-400">Segurança: este módulo não altera OS, orçamento, estoque ou status. A análise só é enviada após sua ação e depende da configuração da IA.</p>
-</div>
-<h3 class="font-bold text-white text-lg">🤖 Mentor & Simulador de Bancada IA</h3>
+            <h3 class="font-bold text-white text-lg">🤖 Mentor & Simulador de Bancada IA</h3>
             <p class="text-[11px] text-slate-400">Fluxograma visual + diagnóstico guiado passo a passo baseado em inicialização.</p>
           </div>
           <button type="button" onclick="resetBenchChatSimulator()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 text-[11px] font-bold transition">
@@ -3088,7 +3070,6 @@ let currentBannerIdx = 0;
       renderProtectorList();
       initBenchmarkSelectors();
       populateOsPartsSelect();
-      labMaintBotRefreshOSOptions();
     }
 
     function renderBenchDashboard() {
@@ -6221,53 +6202,6 @@ window.openLabProSub = openLabProSub;
         : '<div class="p-3 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-300">Nenhuma assinatura clássica (prs0, mic1, mic2, TG0B, I2C, NAND) encontrada automaticamente. Verifique a linha <code>panicString</code> no topo do log.</div>';
     }
 
-    // --- SANITIZAÇÃO E PREPARAÇÃO DO PANIC-FULL PARA A IA ---
-    function sanitizePanicLog(raw) {
-      let text = String(raw || '');
-      if (!text.trim()) return '';
-      // Redação best-effort de identificadores comuns; não garante anonimização completa.
-      const patterns = [
-        [/\b(?:imei|meid|udid|serial(?:\s*(?:number|no\.?))?)\s*[:=]\s*[A-Z0-9-]{6,}\b/gi, '[IDENTIFICADOR REMOVIDO]'],
-        [/\b(?:ecid)\s*[:=]\s*[A-F0-9]{8,}\b/gi, '[ECID REMOVIDO]'],
-        [/\b[\w.+-]+@[\w.-]+\.[A-Z]{2,}\b/gi, '[EMAIL REMOVIDO]'],
-        [/(?<!\d)(?:\+?\d[\d ().-]{7,}\d)(?!\d)/g, '[TELEFONE/NUMERO REMOVIDO]'],
-        [/[A-Z]:\\Users\\[^\\\s]+/gi, '[CAMINHO DE USUARIO REMOVIDO]'],
-        [/\/Users\/[^/\s]+/g, '[CAMINHO DE USUARIO REMOVIDO]'],
-        [/\/home\/[^/\s]+/g, '[CAMINHO DE USUARIO REMOVIDO]'],
-      ];
-      for (const [pattern, replacement] of patterns) text = text.replace(pattern, replacement);
-      return text.slice(0, 18000);
-    }
-
-    function sendPanicToAi() {
-      const input = document.getElementById('panic-input');
-      const status = document.getElementById('panic-ai-status');
-      const aiInput = document.getElementById('lab-ai-input');
-      const raw = input?.value || '';
-      if (!raw.trim()) {
-        if (status) status.textContent = 'Cole um log Panic-Full antes de preparar a análise.';
-        return;
-      }
-      if (!aiInput) {
-        if (status) status.textContent = 'Campo da IA não encontrado. Abra a área Mentor/Especialista IA.';
-        return;
-      }
-      const sanitized = sanitizePanicLog(raw);
-      const prompt = [
-        'Atue como especialista em diagnóstico de placas Apple/iPhone.',
-        'Analise o Panic-Full abaixo. Separe evidências do log, hipóteses, testes de bancada seguros e próximos passos. Não trate hipótese como certeza.',
-        'Considere modelo do aparelho e histórico somente se forem informados; peça dados ausentes. Não recomende troca de componentes sem testes.',
-        'LOG PANIC-FULL (sanitização automática best-effort; revise antes de enviar):',
-        sanitized
-      ].join('\n\n');
-      aiInput.value = prompt;
-      aiInput.dispatchEvent(new Event('input', { bubbles: true }));
-      if (typeof switchBenchTab === 'function') switchBenchTab('ailab');
-      if (typeof openLabProSub === 'function') openLabProSub('ai');
-      if (status) status.textContent = 'Log sanitizado e preparado na conversa da IA. Revise o conteúdo e clique em Enviar quando estiver pronto. O envio não foi automático.';
-      aiInput.focus();
-    }
-
     // --- 3. BANCADA ADB & WEBUSB ---
   const USB_SECTOR_MAP = {
   '0e8d:0003': {
@@ -7792,48 +7726,6 @@ function addCompatItem() {
   document.getElementById('compat-new-models').value = '';
   document.getElementById('compat-add-box')?.classList.add('hidden');
   renderCompatDisplay();
-}
-
-// BOT DE MANUTENÇÃO LABTECH — integração inicial segura (somente leitura/preparação de contexto).
-function labMaintBotRefreshOSOptions() {
-  const sel = document.getElementById('maintbot-os-select');
-  if (!sel) return;
-  const previous = sel.value;
-  const active = (Array.isArray(cachedOrders) ? cachedOrders : []).filter(o => String(o.status || '').toLowerCase() !== 'entregue');
-  sel.innerHTML = '<option value="">Selecione uma OS ativa...</option>' + active.map(o => `<option value="${String(o.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">${escapeHTML(o.id)} — ${escapeHTML(o.client || 'Cliente')} • ${escapeHTML(o.model || 'Equipamento')}</option>`).join('');
-  if (active.some(o => String(o.id) === previous)) sel.value = previous;
-  labMaintBotLoadOS();
-}
-function labMaintBotLoadOS() {
-  const sel = document.getElementById('maintbot-os-select'); const summary = document.getElementById('maintbot-os-summary');
-  if (!sel || !summary) return;
-  const os = (Array.isArray(cachedOrders) ? cachedOrders : []).find(o => String(o.id) === String(sel.value));
-  if (!os) { summary.textContent = 'Selecione uma OS para carregar modelo, defeito e status.'; return; }
-  summary.textContent = `${os.id} • ${os.model || 'Modelo não informado'} • ${os.status || 'Status não informado'} — ${os.issue || 'Defeito não informado'}`;
-}
-function labMaintBotPrepareAnalysis() {
-  const sel = document.getElementById('maintbot-os-select'); const notes = (document.getElementById('maintbot-notes')?.value || '').trim();
-  const os = (Array.isArray(cachedOrders) ? cachedOrders : []).find(o => String(o.id) === String(sel?.value));
-  if (!os && !notes) { alert('Selecione uma OS ou informe as anotações da bancada.'); return; }
-  const context = [
-    'Você é o BOT DE MANUTENÇÃO LABTECH. Faça uma análise técnica estruturada e conservadora.',
-    os ? `ORDEM DE SERVIÇO: ${os.id}\nEquipamento/modelo: ${os.model || 'Não informado'}\nCategoria: ${os.category || 'Não informada'}\nStatus atual: ${os.status || 'Não informado'}\nDefeito relatado: ${os.issue || 'Não informado'}\nLaudo/diagnóstico já registrado: ${os.diagnosis || 'Ainda não registrado'}` : 'Análise sem OS vinculada.',
-    `ANOTAÇÕES DA BANCADA: ${notes || 'Nenhuma anotação adicional.'}`,
-    'Responda com: (1) resumo do caso; (2) hipóteses em ordem de probabilidade, sem afirmar certeza; (3) testes seguros em sequência, com pontos de medição e valores de referência somente quando conhecidos; (4) o que registrar na OS; (5) critérios para interromper e pedir avaliação adicional.',
-    'Não invente esquemáticos, medições, componentes ou resultados. Diferencie fatos fornecidos de hipóteses. Não altere dados, status, orçamento, estoque ou conclua a OS. Peça confirmação antes de qualquer ação externa.'
-  ].join('\n\n');
-  const feedback = document.getElementById('maintbot-feedback');
-  if (typeof switchBenchTab === 'function') switchBenchTab('labpro');
-  if (typeof openLabProSub === 'function') openLabProSub('ai');
-  const input = document.getElementById('lab-ai-input');
-  if (!input) { if (feedback) feedback.textContent = 'Não foi possível abrir a IA existente. Acesse Bancada Técnica > Lab PRO > IA.'; return; }
-  input.value = context; input.focus(); input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  if (feedback) feedback.textContent = 'Contexto preparado na IA de bancada. Revise as informações e clique em Enviar para iniciar a análise.';
-}
-function labMaintBotClear() {
-  const sel = document.getElementById('maintbot-os-select'); const notes = document.getElementById('maintbot-notes');
-  if (sel) sel.value = ''; if (notes) notes.value = ''; labMaintBotLoadOS();
-  const feedback = document.getElementById('maintbot-feedback'); if (feedback) feedback.textContent = 'Contexto limpo. Nenhuma OS ou dado foi alterado.';
 }
 
 function askCompatToAi(queryText) {
