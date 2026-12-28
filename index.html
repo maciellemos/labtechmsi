@@ -210,8 +210,6 @@
         </div>
         <span data-role="store-items-counter" class="text-xs text-slate-400 font-medium"></span>
       </div>
-        <span data-role="store-items-counter" class="text-xs text-slate-400 font-medium"></span>
-      </div>
       
       <div id="public-store-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
     </section>
@@ -7732,9 +7730,17 @@ function addCompatItem() {
 
 function askCompatToAi(queryText) {
   const prompt = `Preciso de tabela de compatibilidade de bancada (película, bateria, conector de carga ou CI equivalente de sucata) para: "${queryText}". Liste os modelos compatíveis mais comuns no Brasil.`;
+  // A IA de bancada fica dentro de Lab PRO, não na aba de recibos/YouTube.
+  if (typeof switchBenchTab === 'function') switchBenchTab('labpro');
   if (typeof openLabProSub === 'function') openLabProSub('ai');
   const inp = document.getElementById('lab-ai-input') || document.getElementById('diag-notes');
-  if (inp) inp.value = prompt;
+  if (inp) {
+    inp.value = prompt;
+    inp.focus();
+    inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    alert('A área de IA não ficou disponível. Abra Bancada Técnica > Lab PRO > IA e tente novamente.');
+  }
 }
 
 function renderCompatDisplay() {
