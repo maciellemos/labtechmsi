@@ -207,9 +207,9 @@
           <button type="button" onclick="setStoreTab('Acessório')" data-store-tab="Acessório" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">🔌 Acessórios</button>
           <button type="button" onclick="setStoreTab('Hardware / Upgrade')" data-store-tab="Hardware / Upgrade" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">💻 Hardware & Kits</button>
         </div>
-        <span id="store-items-counter" class="text-xs text-slate-400 font-medium"></span>
+        <span data-role="store-items-counter" class="text-xs text-slate-400 font-medium"></span>
       </div>
-        <span id="store-items-counter" class="text-xs text-slate-400 font-medium"></span>
+        <span data-role="store-items-counter" class="text-xs text-slate-400 font-medium"></span>
       </div>
       
       <div id="public-store-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
@@ -2635,7 +2635,7 @@ let currentBannerIdx = 0;
 
     function renderPublicStore() {
       const grid = document.getElementById('public-store-grid');
-      const counter = document.getElementById('store-items-counter');
+      const counters = document.querySelectorAll('[data-role="store-items-counter"]');
       if (!grid) return;
 
       const query = (document.getElementById('store-search-input')?.value || '').toLowerCase().trim();
@@ -2657,9 +2657,9 @@ let currentBannerIdx = 0;
         return matchesCat && matchesQuery;
       });
 
-      if (counter) {
+      counters.forEach(counter => {
         counter.textContent = `${items.length} ${items.length === 1 ? 'item disponível' : 'itens disponíveis'}`;
-      }
+      });
 
       if (!items.length) {
         grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-4 glass-card rounded-2xl p-10 text-center space-y-2 border border-slate-800"><p class="text-slate-200 font-semibold text-sm">Nenhum produto encontrado nesta categoria.</p><p class="text-xs text-slate-400">Fale com a bancada pelo WhatsApp (84) 99121-6849 para consultar disponibilidade.</p></div>`;
