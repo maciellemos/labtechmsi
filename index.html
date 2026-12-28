@@ -693,6 +693,31 @@
             <button type="button" onclick="copyAdbCmd('adb reboot bootloader', 'Reiniciar em Fastboot / Bootloader')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-emerald-500/50 text-left transition"><strong class="text-cyan-300 block">⚡ Modo Fastboot</strong><span class="text-slate-400">adb reboot bootloader</span></button>
             <button type="button" onclick="copyAdbCmd('adb shell pm uninstall -k --user 0 NOME_DO_PACOTE', 'Remover bloatware sem root')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-emerald-500/50 text-left transition"><strong class="text-rose-300 block">🗑️ Remover Bloatware</strong><span class="text-slate-400">uninstall --user 0</span></button>
           </div>
+          <!-- COMANDOS RÁPIDOS USB IPHONE (libimobiledevice) -->
+<div class="pt-2 border-t border-slate-800 space-y-2">
+  <div class="flex items-center justify-between">
+    <span class="text-xs font-bold text-slate-300">🍏 Comandos USB iPhone (via libimobiledevice no PC)</span>
+    <span class="text-[11px] text-slate-500">Clique para copiar e cole no Terminal/CMD</span>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+    <button type="button" onclick="copyAdbCmd('idevicecrashreport -e ./panic_logs', 'Puxar PanicFull (.ips) via USB')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-rose-500/50 text-left transition">
+      <strong class="text-rose-300 block">🍎 Puxar PanicFull (.ips)</strong>
+      <span class="text-slate-400">Baixa logs direto p/ pasta</span>
+    </button>
+    <button type="button" onclick="copyAdbCmd('ideviceinfo | findstr /I \"ProductType SerialNumber InternationalMobileEquipmentIdentity BasebandVersion\"', 'Checar Baseband / IMEI / Modelo')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-cyan-500/50 text-left transition">
+      <strong class="text-cyan-300 block">📡 Checar Baseband & IMEI</strong>
+      <span class="text-slate-400">Vazio = falha RF/Baseband</span>
+    </button>
+    <button type="button" onclick="copyAdbCmd('ideviceinfo -q com.apple.mobile.battery', 'Saúde e Ciclos da Bateria (iPhone)')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-emerald-500/50 text-left transition">
+      <strong class="text-emerald-300 block">🔋 Bateria & Ciclos</strong>
+      <span class="text-slate-400">Leitura direta do gás/SWI</span>
+    </button>
+    <button type="button" onclick="copyAdbCmd('irecovery -n', 'Sair do Modo Recovery (iPhone)')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-amber-500/50 text-left transition">
+      <strong class="text-amber-300 block">🔄 Sair do Recovery</strong>
+      <span class="text-slate-400">Tira do cabo/iTunes sem perder dados</span>
+    </button>
+  </div>
+</div>
           <div id="adb-console-log" class="p-3 rounded-xl bg-black/70 border border-slate-800 font-mono text-[11px] text-emerald-400 min-h-[60px]">Console ADB pronto. Clique em qualquer ação acima para copiar o comando.</div>
         </div>
       </div>
@@ -6173,6 +6198,11 @@ document.addEventListener('click', function(e) {
     modo: 'Apple Recovery Mode',
     ok: 'CPU, PMIC e NAND básica OK',
     setor: 'Sistema iOS corrompido, erro de baseband/periférico no boot ou bateria/flex'
+  },
+    '05ac:12a8': {
+    modo: 'Apple iPhone / iPad (Sistema Ligado)',
+    ok: 'Placa liga normalmente (CPU, PMIC, NAND e iOS operacionais)',
+    setor: 'Display, Backlight, conector FPC da tela ou malha MIPI/Anode/Cathode'
   },
   '22b8:2e80': {
     modo: 'Motorola Fastboot Mode',
