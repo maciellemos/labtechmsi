@@ -617,6 +617,8 @@
         <button type="button" onclick="openLabProSub('panicfull')" id="labpro-btn-panicfull" class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-rose-500/30 text-rose-300 font-bold text-xs transition">🍎 Analisador PanicFull</button>
         <button type="button" onclick="openLabProSub('adb')"       id="labpro-btn-adb"       class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-emerald-500/30 text-emerald-300 font-bold text-xs transition">🤖 Bancada ADB / USB</button>
         <button type="button" onclick="openLabProSub('malhas')"    id="labpro-btn-malhas"    class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-cyan-500/30 text-cyan-300 font-bold text-xs transition">🔌 Tradutor de Malhas</button>
+     <button type="button" onclick="openLabProSub('compat')"      id="labpro-btn-compat"      class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-purple-500/30 text-purple-300 font-bold text-xs transition">🧩 Compatibilidade</button>
+    <button type="button" onclick="openLabProSub('iphoneguide')" id="labpro-btn-iphoneguide" class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-sky-500/30 text-sky-300 font-bold text-xs transition">📘 Engenharia iPhone</button>
       </div>
 
       <!-- 1. BOARDVIEW PRO -->
@@ -810,6 +812,73 @@
         </a>
       </div>
     </div>
+  </div>
+</div>
+   <!-- 5. DISPLAY DE COMPATIBILIDADE 4 EM 1 (CIs • PELÍCULAS • BATERIAS • CONECTORES) -->
+<div id="labpro-compat" class="hidden space-y-4">
+  <div class="glass-card rounded-2xl p-5 border border-purple-500/25 space-y-4">
+    <div class="flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <h4 class="font-bold text-purple-300 text-base">🧩 Display de Compatibilidade (CIs • Películas • Baterias • Conectores)</h4>
+        <p class="text-xs text-slate-400">Busca instantânea de bancada e balcão. Digite o modelo, código do CI ou bateria.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button type="button" onclick="document.getElementById('compat-add-box').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-slate-950 font-extrabold transition">+ Cadastrar Item</button>
+        <a href="https://pelicula.fun/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 hover:border-purple-400 text-slate-300 font-bold transition">🛡️ Pelicula.fun ↗</a>
+      </div>
+    </div>
+
+    <input id="compat-search" type="text" oninput="renderCompatDisplay()" placeholder="🔎 Digite o modelo, CI ou bateria (ex: PM8953, A12, A71, BN56, S2MU106, Redmi 13C)..." class="w-full px-4 py-3.5 rounded-2xl bg-slateDark-950 border-2 border-slate-700 focus:border-purple-400 text-base text-white font-semibold focus:outline-none transition">
+
+    <div class="flex flex-wrap gap-2 text-xs">
+      <button type="button" id="compat-cat-all" onclick="setCompatCat('all')" class="px-3.5 py-1.5 rounded-lg bg-purple-500 text-slate-950 font-extrabold transition">🌐 Todos</button>
+      <button type="button" id="compat-cat-ci" onclick="setCompatCat('ci')" class="px-3.5 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-purple-400 font-bold transition">🧠 CIs & Sucata</button>
+      <button type="button" id="compat-cat-pelicula" onclick="setCompatCat('pelicula')" class="px-3.5 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-purple-400 font-bold transition">🛡️ Películas</button>
+      <button type="button" id="compat-cat-bateria" onclick="setCompatCat('bateria')" class="px-3.5 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-emerald-400 font-bold transition">🔋 Baterias</button>
+      <button type="button" id="compat-cat-conector" onclick="setCompatCat('conector')" class="px-3.5 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-amber-400 font-bold transition">🔌 Conectores</button>
+    </div>
+
+    <div id="compat-add-box" class="hidden p-4 rounded-xl bg-slateDark-950 border border-purple-500/30 space-y-3 text-xs">
+      <div class="grid sm:grid-cols-3 gap-2.5">
+        <select id="compat-new-cat" class="px-3 py-2 rounded-lg bg-slateDark-900 border border-slate-700 text-white">
+          <option value="ci">🧠 CI / Componente</option>
+          <option value="pelicula">🛡️ Película</option>
+          <option value="bateria">🔋 Bateria</option>
+          <option value="conector">🔌 Conector de Carga</option>
+        </select>
+        <input id="compat-new-code" type="text" placeholder="Código ou Grupo (ex: PM6350, BN56, Película A12)" class="px-3 py-2 rounded-lg bg-slateDark-900 border border-slate-700 text-white">
+        <input id="compat-new-func" type="text" placeholder="Função / Padrão (ex: PMIC, Bateria Xiaomi, 3D)" class="px-3 py-2 rounded-lg bg-slateDark-900 border border-slate-700 text-white">
+      </div>
+      <input id="compat-new-models" type="text" placeholder="Modelos compatíveis separados por vírgula (ex: Galaxy A12, A02, A03, A03s, M12)" class="w-full px-3 py-2 rounded-lg bg-slateDark-900 border border-slate-700 text-white">
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="document.getElementById('compat-add-box').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-bold">Cancelar</button>
+        <button type="button" onclick="addCompatItem()" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold">Salvar na Base</button>
+      </div>
+    </div>
+
+    <div id="compat-results" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+  </div>
+</div>
+
+<!-- 6. ENGENHARIA & DIAGNÓSTICO IPHONE (FONTE • BOOT • CIRCUITOS) -->
+<div id="labpro-iphoneguide" class="hidden space-y-4">
+  <div class="glass-card rounded-2xl p-5 border border-sky-500/25 space-y-4">
+    <div class="flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <h4 class="font-bold text-sky-300 text-base">📘 Engenharia de Bancada iPhone (Fonte • Boot • Circuitos)</h4>
+        <p class="text-xs text-slate-400">Protocolos rápidos de consumo na fonte, sequência de Power-On, NAND, OLED, Touch, Face ID e USB.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button type="button" onclick="filterIphoneGuide('all')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-extrabold">🌐 Todos</button>
+        <button type="button" onclick="filterIphoneGuide('fonte')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">⚡ Fonte</button>
+        <button type="button" onclick="filterIphoneGuide('boot')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">🔋 Boot & NAND</button>
+        <button type="button" onclick="filterIphoneGuide('circuito')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">🔬 Display / Face ID / USB</button>
+      </div>
+    </div>
+
+    <input id="iphone-guide-search" type="text" oninput="renderIphoneGuide()" placeholder="🔎 Buscar sintoma, conector ou malha (ex: 40mA, 200mA, J5700, J5800, Face ID, NAND, U6300)..." class="w-full px-4 py-3 rounded-xl bg-slateDark-950 border border-slate-700 focus:border-sky-400 text-sm text-white focus:outline-none">
+
+    <div id="iphone-guide-list" class="grid md:grid-cols-2 gap-3 text-xs"></div>
   </div>
 </div>
     </div>
@@ -5910,21 +5979,23 @@ document.addEventListener('click', function(e) {
 });    
             
  // ==================== LAB PRO: BOARDVIEW PRO + PANICFULL + ADB + MALHAS ====================
-    function openLabProSub(sub) {
-      const subs = ['boardview', 'panicfull', 'adb', 'malhas'];
-      subs.forEach(s => {
-        const panel = document.getElementById(`labpro-${s}`);
-        const btn = document.getElementById(`labpro-btn-${s}`);
-        if (panel) panel.classList.toggle('hidden', s !== sub);
-        if (btn) {
-          btn.className = s === sub
-            ? 'px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs transition'
-            : 'px-3.5 py-2 rounded-xl bg-slateDark-800 border border-slate-700 text-slate-300 font-bold text-xs transition';
-        }
-      });
-      if (sub === 'malhas') renderMalhas();
-      if (sub === 'boardview') bvInit();
+function openLabProSub(sub) {
+  const subs = ['boardview', 'panicfull', 'adb', 'malhas', 'compat', 'iphoneguide'];
+  subs.forEach(s => {
+    const panel = document.getElementById(`labpro-${s}`);
+    const btn = document.getElementById(`labpro-btn-${s}`);
+    if (panel) panel.classList.toggle('hidden', s !== sub);
+    if (btn) {
+      btn.className = s === sub
+        ? 'px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs transition'
+        : 'px-3.5 py-2 rounded-xl bg-slateDark-800 border border-slate-700 text-slate-300 font-bold text-xs transition';
     }
+  });
+  if (sub === 'malhas') renderMalhas();
+  if (sub === 'boardview') bvInit();
+  if (sub === 'compat' && typeof renderCompatDisplay === 'function') renderCompatDisplay();
+  if (sub === 'iphoneguide' && typeof renderIphoneGuide === 'function') renderIphoneGuide();
+}
 
     // --- 1. BOARDVIEW PRO ---
     const BV_STORAGE_KEY = 'labtech_bv_boards_v2';
