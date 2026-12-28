@@ -697,14 +697,65 @@
         </div>
       </div>
 
-      <!-- 4. TRADUTOR DE MALHAS -->
-      <div id="labpro-malhas" class="hidden space-y-4">
-        <div class="glass-card rounded-2xl p-5 border border-cyan-500/25 space-y-3">
-          <h4 class="font-bold text-cyan-300 text-base">🔌 Tradutor Rápido de Malhas & Siglas de Esquema</h4>
-          <input id="malha-search" type="text" oninput="renderMalhas()" placeholder="Digite a sigla (ex: VPH_PWR, PP_VDD_MAIN, I2C, LED_A, VBUS, MIPI)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-xs" />
-          <div id="malhas-list" class="grid sm:grid-cols-2 gap-2.5 text-xs"></div>
-        </div>
+     <!-- 4. TRADUTOR DE MALHAS & CENTRAL TÉCNICA -->
+<div id="labpro-malhas" class="hidden space-y-4">
+  <div class="glass-card rounded-2xl p-5 border border-cyan-500/25 space-y-4">
+    <div class="flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <h4 class="font-bold text-cyan-300 text-base">📚 Central Técnica de Bancada (Malhas • Erros iTunes • Boardviews)</h4>
+        <p class="text-xs text-slate-400">Consulte siglas de esquema, erros de restauração Apple ou busque boardviews e esquemas em 1 clique.</p>
       </div>
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        <button type="button" id="m-tab-malhas" onclick="setMalhaTab('malhas')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold transition">⚡ Malhas & Siglas</button>
+        <button type="button" id="m-tab-itunes" onclick="setMalhaTab('itunes')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-cyan-500/50 font-bold transition">🍏 Erros iTunes</button>
+        <button type="button" id="m-tab-busca" onclick="setMalhaTab('busca')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-cyan-500/50 font-bold transition">🔎 Buscar Boardview / 3D</button>
+      </div>
+    </div>
+
+    <!-- PAINEL 1 e 2: MALHAS & ERROS ITUNES -->
+    <div id="malha-panel-ref" class="space-y-3">
+      <input id="malha-search" type="text" oninput="renderMalhas()" placeholder="Digite a sigla ou código (ex: VPH_PWR, RFFE, I2C, VCCQ, erro 4013, erro 9)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+      <div id="malhas-list" class="grid sm:grid-cols-2 gap-2.5 text-xs"></div>
+    </div>
+
+    <!-- PAINEL 3: BUSCADOR MULTI-FONTE DE BOARDVIEWS, ESQUEMAS E 3D -->
+    <div id="malha-panel-busca" class="hidden space-y-3">
+      <input id="tech-search-model" type="text" placeholder="Digite o modelo ou código da placa (ex: 820-00165, LA-H104P, SM-A125, Redmi Note 10S)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+        <button type="button" onclick="openExternalTechSearch('google_brd')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-cyan-500/50 text-left transition">
+          <strong class="text-cyan-300 block">📄 Google Técnico (.brd / .cad / .pdf)</strong>
+          <span class="text-slate-400">Busca direta por esquemas e boardviews</span>
+        </button>
+        <button type="button" onclick="openExternalTechSearch('badcaps')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-cyan-500/50 text-left transition">
+          <strong class="text-emerald-300 block">🔧 Fórum Badcaps</strong>
+          <span class="text-slate-400">Notebooks, MacBooks, GPUs e placas-mãe</span>
+        </button>
+        <button type="button" onclick="openExternalTechSearch('eletronicabr')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-cyan-500/50 text-left transition">
+          <strong class="text-amber-300 block">🇧🇷 EletrônicaBR</strong>
+          <span class="text-slate-400">Comunidade BR de esquemas e boardviews</span>
+        </button>
+        <button type="button" onclick="openExternalTechSearch('repairwiki')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-cyan-500/50 text-left transition">
+          <strong class="text-sky-300 block">📘 Repair.wiki</strong>
+          <span class="text-slate-400">Guias de defeitos e condução reversa</span>
+        </button>
+        <button type="button" onclick="openExternalTechSearch('github')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-cyan-500/50 text-left transition">
+          <strong class="text-purple-300 block">🐙 GitHub OpenBoardView</strong>
+          <span class="text-slate-400">Arquivos .brd / .kicad_pcb open-source</span>
+        </button>
+        <button type="button" onclick="openExternalTechSearch('grabcad')" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 hover:border-cyan-500/50 text-left transition">
+          <strong class="text-rose-300 block">🧊 GrabCAD / 3D Models</strong>
+          <span class="text-slate-400">Modelos 3D (.glb / .step) de placas e CIs</span>
+        </button>
+      </div>
+      <div class="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 text-xs">
+        <span class="text-slate-400">Atalho rápido de referência externa:</span>
+        <a href="https://www.ipanicfull.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold transition">
+          🍏 Abrir Portal iPanicFull ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
     </div>
 <!-- ==================== ABA PDV EXPRESS (BALCÃO UNIFICADO) ==================== -->
 <div id="bench-tab-pdv" class="bench-tab-content hidden space-y-6">
@@ -6338,30 +6389,116 @@ function copyAdbCmd(cmd, label) {
       if (log) log.innerHTML = `> [COPIADO] ${escapeHTML(label)}<br><span class="text-cyan-300">$ ${escapeHTML(cmd)}</span>`;
     }
 
-    // --- 4. TRADUTOR DE MALHAS ---
-    const LAB_MALHAS_DB = [
-      { sigla: 'VBAT / V_BATT', desc: 'Tensão direta da bateria (3.7V a 4.2V) antes do CI Charger.' },
-      { sigla: 'VPH_PWR / VSYS / PP_VDD_MAIN', desc: 'Malha primária principal (3.7V–4.2V) que alimenta PMIC, Backlight, RF e Áudio.' },
-      { sigla: 'VBUS / USB_VBUS', desc: 'Entrada de carregamento USB (5V padrão ou 9V/12V em carga rápida).' },
-      { sigla: 'LED_A / LED+ / BL_ANODE', desc: 'Saída positiva de alta tensão do Backlight (18V a 28V com tela ligada).' },
-      { sigla: 'I2C (SDA / SCL)', desc: 'Barramento serial de comunicação entre CPU e CIs periféricos (geralmente 1.8V).' },
-      { sigla: 'MIPI_DSI / CSI', desc: 'Linhas diferenciais de alta velocidade para Imagem (Display) e Câmeras.' },
-      { sigla: 'PS_HOLD / SYS_RSTB', desc: 'Sinal de 1.8V da CPU para o PMIC manter o aparelho ligado após o boot.' },
-      { sigla: 'BAT_ID / BAT_THERM', desc: 'Identificação e sensor de temperatura da bateria (falha causa ícone ? ou erro de carga).' }
-    ];
+   // --- 4. TRADUTOR DE MALHAS, ERROS ITUNES & BUSCADOR ---
+const LAB_MALHAS_DB = [
+  { sigla: 'VBAT / V_BATT', desc: 'Tensão direta da bateria (3.7V a 4.2V) antes do CI Charger / IF-PMIC.' },
+  { sigla: 'VPH_PWR / VSYS / PP_VDD_MAIN', desc: 'Malha primária principal (3.7V–4.2V) que alimenta PMIC, Backlight, RF e Áudio.' },
+  { sigla: 'VBUS / USB_VBUS', desc: 'Entrada de carregamento USB (5V padrão ou 9V/12V em carga rápida).' },
+  { sigla: 'LED_A / LED+ / BL_ANODE', desc: 'Saída positiva de alta tensão do Backlight (18V a 28V com tela ligada).' },
+  { sigla: 'I2C (SDA / SCL)', desc: 'Barramento serial de comunicação entre CPU e CIs periféricos (geralmente 1.8V com pull-up).' },
+  { sigla: 'RFFE (DATA / CLK)', desc: 'Barramento de controle de Radiofrequência (PA, Transceiver, Switches). Falha causa Sem Serviço.' },
+  { sigla: 'SPI (MOSI / MISO / CLK / CS)', desc: 'Comunicação de alta velocidade (Touch, Baseband, Biometria, EEPROM).' },
+  { sigla: 'MIPI_DSI / CSI', desc: 'Linhas diferenciais de alta velocidade para Imagem (Display) e Câmeras. Medir filtros EMI.' },
+  { sigla: 'PS_HOLD / SYS_RSTB', desc: 'Sinal de 1.8V da CPU para o PMIC manter o aparelho ligado após o boot.' },
+  { sigla: 'BAT_ID / BAT_THERM / SWI', desc: 'Identificação e sensor de temperatura da bateria (falha causa ícone ?, 0% ou reinício em 3 min).' },
+  { sigla: 'VCC / VCCQ / VCCQ2 (eMMC/UFS)', desc: 'Alimentação da memória flash (VCC ~2.9V–3.3V, VCCQ ~1.2V–1.8V). Sem isso trava em BROM/9008.' },
+  { sigla: 'VPROC / VDD_CORE / BUCK', desc: 'Tensões dinâmicas de alta corrente da CPU/GPU (0.6V a 1.1V). Medir nas bobinas ao redor do PMIC.' },
+  { sigla: 'LDO (VREG_L)', desc: 'Reguladores lineares de baixa corrente para sensores, câmeras, touch e pull-ups (1.2V / 1.8V / 2.8V).' },
+  { sigla: 'CLK_32K / XO_26M / 19.2M', desc: 'Sinais de clock do cristal oscilador. Sem clock a placa não inicia boot nem gera porta USB.' },
+  { sigla: 'TRISTAR / HYDRA / U2 (Apple)', desc: 'CI gerenciador de USB/carga em iPhones. Falha causa consumo alto em standby, não carrega ou falso carregamento.' },
+  { sigla: 'AP_BI_I2C / PMU_RESET', desc: 'Barramentos I2C do processador Apple e linha de reset do PMU (essenciais para diagnosticar PanicFull).' }
+];
 
-    function renderMalhas() {
-      const el = document.getElementById('malhas-list');
-      if (!el) return;
-      const q = (document.getElementById('malha-search')?.value || '').toLowerCase().trim();
-      const list = LAB_MALHAS_DB.filter(m => !q || `${m.sigla} ${m.desc}`.toLowerCase().includes(q));
-      el.innerHTML = list.map(m => `
-        <div class="p-3 rounded-xl bg-slateDark-950 border border-slate-800">
-          <strong class="text-cyan-300 font-mono">${escapeHTML(m.sigla)}</strong>
-          <p class="text-slate-400 mt-1">${escapeHTML(m.desc)}</p>
-        </div>
-      `).join('') || '<p class="text-slate-500">Nenhuma malha encontrada.</p>';
+const LAB_ITUNES_DB = [
+  { sigla: 'Erro 4013 / 4014 (Apple)', desc: 'Falha de comunicação CPU ↔ NAND ou RAM durante restore. Testar primeiro sem flex auricular/Face ID; persistindo, checar alimentações da NAND, I2C ou reballing NAND/CPU.' },
+  { sigla: 'Erro 9 (Apple)', desc: 'Queda abrupta de USB ou falha de escrita na NAND/EEPROM. Checar cabo, bateria, linhas de dados USB (Tristar/Hydra), tensão PP3V0_NAND e solda fria na NAND.' },
+  { sigla: 'Erro 14 (Apple)', desc: 'Firmware corrompido, memória cheia ou falha de comunicação na gravação da NAND. Testar cabo/PC e, se persistir, verificar saúde/reprogramação da NAND.' },
+  { sigla: 'Erro 4005 (Apple)', desc: 'Aparelho reiniciou no meio do restore. Verificar bateria, curto em malha secundária ao ativar periféricos ou falha de PMIC/NAND.' },
+  { sigla: 'Erro -1 / 1 / 48 / 50 (Apple)', desc: 'Falha no setor de Baseband (RF). Checar BB_PMU, tensões VCore da Baseband, linhas RFFE e solda fria na Baseband/interposer.' },
+  { sigla: 'Erro 56 (Apple)', desc: 'Falha no NFC ou periférico de segurança durante validação do iOS. Checar alimentação do CI NFC e malha I2C correspondente.' },
+  { sigla: 'Erro 2009 / 2003 (Apple)', desc: 'Falha física na conexão USB. Trocar cabo/porta USB, verificar dock de carga e condução reversa nos pinos D+/D- do conector.' },
+  { sigla: 'Erro 3194 (Apple)', desc: 'Versão do iOS não assinada pela Apple ou bloqueio no arquivo hosts/rede do PC. Baixar IPSW mais recente.' },
+  { sigla: 'Erro 53 (Apple)', desc: 'Incompatibilidade ou falha de comunicação do Touch ID / botão Home (modelos com botão físico). Checar malhas SPI/alimentação do FPC Home.' }
+];
+
+window._malhaTab = 'malhas';
+
+function setMalhaTab(tab) {
+  window._malhaTab = tab;
+  const tabs = ['malhas', 'itunes', 'busca'];
+  tabs.forEach(t => {
+    const btn = document.getElementById(`m-tab-${t}`);
+    if (!btn) return;
+    if (t === tab) {
+      btn.className = 'px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold transition';
+    } else {
+      btn.className = 'px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-cyan-500/50 font-bold transition';
     }
+  });
+
+  const panelRef = document.getElementById('malha-panel-ref');
+  const panelBusca = document.getElementById('malha-panel-busca');
+  if (panelRef) panelRef.classList.toggle('hidden', tab === 'busca');
+  if (panelBusca) panelBusca.classList.toggle('hidden', tab !== 'busca');
+
+  if (tab !== 'busca') renderMalhas();
+}
+
+function askRefToAi(sigla, desc) {
+  const prompt = `Estou na bancada analisando "${sigla}" (${desc}). Quais medições em condução reversa e tensão devo fazer para isolar o defeito com segurança?`;
+  if (typeof openLabProSub === 'function') openLabProSub('ai');
+  if (typeof labAiQuickPrompt === 'function') {
+    labAiQuickPrompt(prompt);
+  } else {
+    const inp = document.getElementById('lab-ai-input');
+    if (inp) inp.value = prompt;
+  }
+}
+
+function renderMalhas() {
+  const el = document.getElementById('malhas-list');
+  if (!el) return;
+  const q = (document.getElementById('malha-search')?.value || '').toLowerCase().trim();
+  const base = window._malhaTab === 'itunes' ? LAB_ITUNES_DB : LAB_MALHAS_DB;
+  const list = base.filter(m => !q || `${m.sigla} ${m.desc}`.toLowerCase().includes(q));
+
+  if (!list.length) {
+    el.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-400">Nenhum resultado encontrado para "${escapeHTML(q)}".</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map((m, idx) => `
+    <div class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 flex flex-col justify-between gap-2">
+      <div>
+        <strong class="${window._malhaTab === 'itunes' ? 'text-rose-300' : 'text-cyan-300'} block mb-1">${escapeHTML(m.sigla)}</strong>
+        <p class="text-slate-300 leading-relaxed">${escapeHTML(m.desc)}</p>
+      </div>
+      <div class="pt-1">
+        <button type="button" onclick="askRefToAi(window._malhaTab==='itunes'?LAB_ITUNES_DB[${base.indexOf(m)}].sigla:LAB_MALHAS_DB[${base.indexOf(m)}].sigla, window._malhaTab==='itunes'?LAB_ITUNES_DB[${base.indexOf(m)}].desc:LAB_MALHAS_DB[${base.indexOf(m)}].desc)" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 font-bold text-[11px] transition">
+          🤖 Protocolo na IA
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openExternalTechSearch(site) {
+  const q = (document.getElementById('tech-search-model')?.value || '').trim();
+  if (!q) {
+    alert('Digite o modelo ou código da placa antes de pesquisar (ex: 820-00165 ou SM-A125).');
+    return;
+  }
+  const enc = encodeURIComponent(q);
+  const urls = {
+    google_brd: `https://www.google.com/search?q=${encodeURIComponent(`"${q}" (boardview OR schematic OR esquema) (filetype:pdf OR filetype:brd OR filetype:cad)`)}`,
+    badcaps: `https://www.google.com/search?q=${encodeURIComponent(`site:badcaps.net "${q}" boardview OR schematic`)}`,
+    eletronicabr: `https://www.google.com/search?q=${encodeURIComponent(`site:eletronicabr.com "${q}" esquema OR boardview`)}`,
+    repairwiki: `https://www.google.com/search?q=${encodeURIComponent(`site:repair.wiki "${q}"`)}`,
+    github: `https://github.com/search?q=${encodeURIComponent(`${q} boardview OR brd OR kicad_pcb`)}&type=repositories`,
+    grabcad: `https://grabcad.com/library?query=${enc}`
+  };
+  if (urls[site]) window.open(urls[site], '_blank', 'noopener,noreferrer');
+}
 
     document.addEventListener('DOMContentLoaded', () => {
       bvInit();
