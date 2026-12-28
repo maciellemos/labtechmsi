@@ -7516,6 +7516,150 @@ labAiSend = async function() {
     switchBenchTab(defaultTab);
   }
 }
+    // ================= ENGENHARIA & DIAGNÓSTICO IPHONE =================
+const IPHONE_ENGINEERING_DB = [
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: 0mA',
+    title: 'Consumo 0mA ao apertar Power (PMU não acorda)',
+    checks: [
+      'Medir alimentação primária da PMU: PP_VDD_MAIN (U3300) e PP_VDD_BOOST (U3100).',
+      'Checar sinal de 1.8V do botão Power (ao pressionar, aterra o pino H14). Se faltar, testar flex ou fazer jumper.',
+      'Verificar cristal de clock Y3000 da PMU.'
+    ]
+  },
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: 0~40mA',
+    title: 'Consumo 0 a 40mA (PMU OK • CPU não trabalha)',
+    checks: [
+      'Checar sinal de Reset de 1.8V da CPU — se ausente, pode haver solda fria/pad solto (reballing CPU).',
+      'Verificar cristal de clock Y1000 da CPU.',
+      'Medir as 16 linhas de alimentação baixa da CPU em busca de curto ou falha na PMU.'
+    ]
+  },
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: 50~80mA',
+    title: 'Consumo 50 a 80mA (PMU e CPU OK • Falha na NAND)',
+    checks: [
+      'Conectar ao PC e verificar se entra em modo DFU no 3uTools. Se reconhecer, tentar atualizar/restaurar.',
+      'Se não reconhecer, remover a NAND e conectar ao PC: se o 3uTools detectar sem a NAND, trocar NAND e restaurar.',
+      'Se ainda não detectar, checar malhas de controle USB (Hydra/U6300).'
+    ]
+  },
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: 0-50-80-50-0mA',
+    title: 'Consumo oscilando e zerando (RAM ou Barramento I2C)',
+    checks: [
+      'Inspecionar placa sob microscópio (oxidação ou componente derrubado).',
+      'Medir tensão de 1.8V nas malhas I2C da CPU — qualquer componente em curto/aberto nessa linha trava o boot.',
+      'Conectar via porta COM/serial para ler o código de erro do iBoot Panic.'
+    ]
+  },
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: >200mA',
+    title: 'Consumo acima de 200mA ao ligar (Curto secundário LDO)',
+    checks: [
+      'Indica curto em uma das 30 linhas LDO/BUCK de baixa tensão da PMU.',
+      'Medir resistência/condução reversa nas saídas da PMU e usar breu (rosin) ou câmera térmica para localizar o componente aquecendo.'
+    ]
+  },
+  {
+    cat: 'boot',
+    badge: '🔋 SEQUÊNCIA POWER-ON',
+    title: 'Caminho do Boot: Bateria → PMU → CPU → NAND',
+    checks: [
+      '1. Conector J3200 entrega PP_BATT_VCC → U3300 gera PP_VDD_MAIN → U3100 gera PP_VDD_BOOST.',
+      '2. Botão Power aterra 1.8V (pino H14) → PMU libera 30 linhas (LDO/BUCK) + 16 linhas + Reset para CPU.',
+      '3. CPU faz autoteste, devolve sinal de retenção à PMU, checa periféricos e EEPROM via I2C e acorda a NAND.'
+    ]
+  },
+  {
+    cat: 'boot',
+    badge: '💾 NAND (POWER & SINAIS)',
+    title: 'Alimentações e Sinais críticos da NAND',
+    checks: [
+      'Alimentações: PP3V0_NAND • PP1V8_IO • PP0V9_NAND.',
+      'Sinais: AP_TO_NAND_RESET_L • PCIE_AP_TO_NAND_RESET_L • AP_TO_NAND_SYS_CLK • SYSTEM_ALIVE • PCIE_NAND_RESREF.'
+    ]
+  },
+  {
+    cat: 'circuito',
+    badge: '📱 DISPLAY OLED (J5700)',
+    title: 'iPhone X+ Display (OLED não usa circuito de Backlight)',
+    checks: [
+      'Alimentações: Pino 1 (PP1V8_DISPLAY_CONN), Pino 8 (PP3V0_DISPLAY_CONN), Pino 12 (PP1V0_DISPLAY_CONN) e PP_VDD_MAIN.',
+      'Sinais: Pino 5 (Reset CPU 1.8V), Pino 3 (AMUX), Pino 9 (PANICB), Pino 16 (Interrupt), Pino 20 (Sync) e linhas MIPI.',
+      'Passo a passo: testar tela original → medir condução reversa no J5700 → checar 1.8V no Pino 5.'
+    ]
+  },
+  {
+    cat: 'circuito',
+    badge: '👆 TOUCH (J5800)',
+    title: 'Circuito de Touch iPhone X (Conector J5800)',
+    checks: [
+      'Alimentações: Pino 8 (10V), Pino 14 (1.8V PMU), Pino 18 (1.1V), Pino 20 (-6.7V), Pino 22 (3.5V), Pino 28 (5.25V).',
+      'Sinais: Pinos 1-4 (SPI CPU), Pino 5 (Reset 1.8V), Pino 6 (Interrupt), Pino 17 (Clock), Pino 21 (32K Clock), Pino 24 (Sync).'
+    ]
+  },
+  {
+    cat: 'circuito',
+    badge: '🔐 FACE ID (DOT / FLOOD / IR)',
+    title: 'Diagnóstico de Face ID (Criptografia, MOSFET e NTC)',
+    checks: [
+      'Dot Projector e Flood Illuminator são criptografados com a CPU, mas podem ser reparados via gravadora/flex.',
+      'Câmera Infravermelha (lente amarela) é pareada com a CPU e não pode ser substituída.',
+      'DOT IC: quando o MOSFET interno abre por falha, o projetor para — exige jumper no MOSFET e regravação. NTC ausente/danificado trava o cadastro do rosto.'
+    ]
+  },
+  {
+    cat: 'circuito',
+    badge: '🔌 USB / HYDRA (J6400 / U6300)',
+    title: 'Detecção de Cabo Lightning e Carga (U6300)',
+    checks: [
+      'Pino 20 do J6400 tem 1.8V em standby; ao plugar o cabo, cai para 0V (GND), avisando o U6300 para acordar o aparelho.',
+      'Pinos 16 e 34 do J6400 detectam qual lado do cabo Lightning foi inserido.',
+      'Se não liga no cabo mas liga no botão (ou não reconhece no PC), conferir pino 20 e linhas do U6300.'
+    ]
+  }
+];
+
+window._iphoneGuideCat = 'all';
+
+function filterIphoneGuide(cat) {
+  window._iphoneGuideCat = cat;
+  renderIphoneGuide();
+}
+
+function renderIphoneGuide() {
+  const el = document.getElementById('iphone-guide-list');
+  if (!el) return;
+  const q = (document.getElementById('iphone-guide-search')?.value || '').toLowerCase().trim();
+  const filtered = IPHONE_ENGINEERING_DB.filter(item => {
+    const matchCat = window._iphoneGuideCat === 'all' || item.cat === window._iphoneGuideCat;
+    const hay = `${item.badge} ${item.title} ${item.checks.join(' ')}`.toLowerCase();
+    return matchCat && (!q || hay.includes(q));
+  });
+
+  el.innerHTML = filtered.map(item => `
+    <div class="p-4 rounded-2xl bg-slateDark-950 border border-slate-800 hover:border-sky-500/40 space-y-2.5 transition">
+      <div class="flex items-center justify-between gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 font-extrabold text-[10px]">${item.badge}</span>
+      </div>
+      <h5 class="text-sm font-extrabold text-white">${item.title}</h5>
+      <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+        ${item.checks.map(c => `<li>${c}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderIphoneGuide();
+});
   </script>
 </body>
 </html>
