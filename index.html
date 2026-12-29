@@ -2896,11 +2896,19 @@ let currentBannerIdx = 0;
     }
 
     async function approveCustomerQuote(osId, model, price) {
-      const { error } = await supabaseClient.from('orders').update({ status: 'Em Reparo' }).eq('id', osId);
-      if (error) return alert('Não foi possível aprovar online: ' + error.message);
-      await searchCustomerOS();
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Olá LABTECH_MSI! Aprovo o orçamento da ${osId} (${model}) no valor de ${formatCurrency(price)}.`)}`, '_blank', 'noopener,noreferrer');
-    }
+  const { data, error } = await supabaseClient.rpc('aprovar_orcamento_cliente', {
+    p_os_id: osId
+  });
+  if (error || !data) {
+    return alert('Não foi possível aprovar online (o orçamento pode já ter sido aprovado).');
+  }
+  await searchCustomerOS();
+  window.open(
+    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Olá LABTECH_MSI! Aprovo o orçamento da ${osId} (${model}) no valor de ${formatCurrency(price)}.`)}`,
+    '_blank',
+    'noopener,noreferrer'
+  );
+}
 
     function copyPixCode(text) {
       navigator.clipboard.writeText(text).then(() => alert('Código PIX Copia e Cola copiado!')).catch(() => alert('Código PIX: ' + text));
