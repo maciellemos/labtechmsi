@@ -676,7 +676,8 @@
           </div>
 
           <div id="bv-right-pane" class="space-y-4">
-            <div class="glass-card rounded-2xl p-3 border border-purple-500/25 bg-slateDark-950 h-[250px] flex items-center justify-center overflow-hidden relative">
+            <div id="bv-schem-card" class="glass-card rounded-2xl p-3 border border-purple-500/25 bg-slateDark-950 h-[540px] lg:h-[680px] flex items-center justify-center overflow-hidden relative transition-all duration-200">
+              <button type="button" id="bv-schem-expand-btn" onclick="bvToggleSchemExpand()" class="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-purple-600 text-purple-200 hover:text-white border border-purple-500/40 text-[11px] font-bold transition">⛶ Ampliar</button>
               <iframe id="bv-schem-pdf" src="" class="hidden w-full h-full rounded-lg"></iframe>
               <img id="bv-schem-img" src="" alt="Esquemático" class="hidden max-h-full max-w-full object-contain rounded-lg" />
               <p id="bv-schem-placeholder" class="text-slate-500 text-xs text-center px-4">Clique em <strong>📄 Esquemático (PDF/Img)</strong> para abrir o esquema elétrico lado a lado com a placa.</p>
@@ -6066,7 +6067,37 @@ function openLabProSub(sub) {
   if (sub === 'iphoneguide' && typeof renderIphoneGuide === 'function') renderIphoneGuide();
 }
 
+    function bvToggleSchemExpand() {
+      const card = document.getElementById('bv-schem-card');
+      const btn = document.getElementById('bv-schem-expand-btn');
+      if (!card) return;
+      const expanded = !card.classList.contains('bv-schem-expanded');
+      card.classList.toggle('bv-schem-expanded', expanded);
+      card.classList.toggle('fixed', expanded);
+      if (expanded) {
+        card.classList.add('inset-4', 'z-[100]', 'h-auto');
+        card.classList.remove('h-[540px]', 'lg:h-[680px]');
+        card.style.minHeight = '0';
+        card.style.background = '#080d19';
+        if (btn) btn.textContent = '✕ Restaurar';
+        document.body.classList.add('overflow-hidden');
+      } else {
+        card.classList.remove('inset-4', 'z-[100]', 'h-auto');
+        card.classList.add('h-[540px]', 'lg:h-[680px]');
+        card.style.minHeight = '';
+        card.style.background = '';
+        if (btn) btn.textContent = '⛶ Ampliar';
+        document.body.classList.remove('overflow-hidden');
+      }
+    }
+
     // --- 1. BOARDVIEW PRO ---
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && document.getElementById('bv-schem-card')?.classList.contains('bv-schem-expanded')) {
+        bvToggleSchemExpand();
+      }
+    });
+
     const BV_STORAGE_KEY = 'labtech_bv_boards_v2';
     let bvBoards = [];
     let bvCurrentBoardId = 'default';
@@ -7082,7 +7113,7 @@ function openExternalTechSearch(site) {
           ? 'px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs transition'
           : 'px-3.5 py-2 rounded-xl bg-slateDark-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition';
       }
-      if (sub === 'maintenancebot') labMaintBotRefreshOSOptions();
+      if (sub === 'maintenancebot') { labMaintBotRefreshOSOptions(); }
       if (sub === 'ai') {
         ['boardview', 'panicfull', 'adb', 'malhas'].forEach(s => {
           document.getElementById(`labpro-${s}`)?.classList.add('hidden');
@@ -7154,7 +7185,7 @@ function openExternalTechSearch(site) {
       const val = (document.getElementById('lab-ai-key')?.value || '').trim();
       if (!val) return alert('Cole uma API Key válida do Google AI Studio.');
       localStorage.setItem(LAB_AI_KEY_STORAGE, val);
-      alert('Chave salva com segurança neste navegador!');
+      alert('Chave salva neste navegador (armazenamento local). Não compartilhe este computador nem a chave.');
     }
 
     function labAiClearChat() {
@@ -7324,6 +7355,35 @@ function labAiAppendMsg(role, text) {
       return labAiDataUrlToInline(dataUrl);
     }
 
+    async function labAiCallGemini(activeApiKey, systemPrompt, payloadContents) {
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      let lastErr = 'A API do Gemini não retornou uma resposta.';
+      for (const model of models) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(activeApiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                system_instruction: { parts: [{ text: systemPrompt }] },
+                contents: payloadContents
+              })
+            }
+          );
+          let data = {};
+          try { data = await res.json(); } catch (_) {}
+          const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+          if (res.ok && reply) return reply;
+          lastErr = data?.error?.message || `Gemini ${model}: erro HTTP ${res.status}`;
+          // A 400/404/429/5xx may be model-specific or transient; try the fallback.
+        } catch (err) {
+          lastErr = err?.message || String(err);
+        }
+      }
+      throw new Error(lastErr);
+    }
+
     async function labAiSend() {
       const inp = document.getElementById('lab-ai-input');
       const btn = document.getElementById('lab-ai-send-btn');
@@ -7390,24 +7450,12 @@ if (!activeApiKey) {
       try {
     
           
-       const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(activeApiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt }] },
-        contents: payloadContents
-      })
-    }
-  );
-  const data = await res.json();
-  const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || 'Não foi possível obter resposta da IA.';
-  labAiHistory.push({ role: 'model', parts: [{ text: reply }] });
- labAiAppendMsg('model', reply);
-} catch (err) {
-  labAiAppendMsg('model', 'Erro de conexão com a API: ' + err.message);
-} finally {
+        const reply = await labAiCallGemini(activeApiKey, systemPrompt, payloadContents);
+        labAiHistory.push({ role: 'model', parts: [{ text: reply }] });
+        labAiAppendMsg('model', reply);
+      } catch (err) {
+        labAiAppendMsg('model', 'Erro ao consultar o Gemini: ' + (err?.message || err));
+      } finally {
   if (btn) { btn.disabled = false; btn.textContent = 'Enviar ➤'; }
 }
 }
