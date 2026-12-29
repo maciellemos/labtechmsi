@@ -3123,7 +3123,7 @@ let currentBannerIdx = 0;
         informatica: ['orders', 'knowledge', 'checklists', 'drive', 'courses'],
         software: ['techlab', 'ailab', 'courses', 'drive'],
         reparos: ['checklists', 'orders', 'knowledge', 'returns'],
-        gestao: ['overview', 'trade', 'finance', 'catalog', 'investments', 'suppliers']
+        gestao: ['aihome', 'overview', 'trade', 'finance', 'catalog', 'investments', 'suppliers']
       };
 
       document.querySelectorAll('.sector-pill').forEach(pill => {
@@ -3146,7 +3146,7 @@ let currentBannerIdx = 0;
       else if (sector === 'informatica') switchBenchTab('ailab');
       else if (sector === 'software') switchBenchTab('drive');
       else if (sector === 'reparos') switchBenchTab('checklists');
-      else if (sector === 'gestao') switchBenchTab('finance');
+      else if (sector === 'gestao') switchBenchTab('aihome');
       else switchBenchTab('overview');
     }
 
