@@ -4110,44 +4110,7 @@ const compressed = canvas.toDataURL('image/jpeg', 0.88);
       const total = Number(os.price || 0).toFixed(2).replace('.', ',');
       const win = window.open('', '_blank', 'width=800,height=900');
       win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Recibo - ${os.id}</title><style>body{font-family:Arial,sans-serif;color:#111;padding:32px;max-width:720px;margin:auto}.header{border-bottom:2px solid #0891b2;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between}.box{border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:16px}.total{font-size:18px;font-weight:bold;text-align:right;margin-top:12px;color:#065f46}.warranty{font-size:11px;background:#f8fafc;padding:12px;border-left:4px solid #0891b2}.sign{margin-top:48px;display:flex;justify-content:space-between;text-align:center;font-size:12px}.sign div{width:45%;border-top:1px solid #334155;padding-top:6px}</style></head><body><div class="header"><div><strong>LABTECH_MSI</strong><br><small>Rua 8 de Dezembro, Ceará-Mirim/RN • (84) 99121-6849</small></div><div style="text-align:right"><strong>RECIBO DE SERVIÇO</strong><br><small>Protocolo: ${os.id} • ${new Date().toLocaleDateString('pt-BR')}</small></div></div><div class="box"><p><strong>Cliente:</strong> ${os.client} • Tel: ${os.phone || '-'}</p><p><strong>Equipamento:</strong> ${os.model}</p><p><strong>Status:</strong> ${os.status}</p></div><div class="box"><p><strong>Defeito:</strong> ${os.issue}</p><p><strong>Laudo/Solução:</strong> ${os.diagnosis || 'Serviço técnico concluído.'}</p><div class="total">Valor Total: R$ ${total}</div></div><div class="warranty"><strong>GARANTIA DE 90 DIAS:</strong> Garantia legal sobre o serviço executado e peças substituídas. Não cobre mau uso, queda ou líquidos.</div><div class="sign"><div>LABTECH_MSI</div><div>Assinatura do Cliente</div></div><script>window.onload=()=>window.print()<\/script>
-<script>
-(function(){
-  function setLayout(){
-    const bench=document.getElementById('bench-app-view');
-    const active=!!bench && !bench.classList.contains('hidden');
-    document.body.classList.toggle('labtech-sector-layout',active);
-    if(!active) document.body.classList.remove('labtech-sector-menu-open');
-  }
-  window.labtechSectorActive=function(el){
-    document.querySelectorAll('.labtech-sector-link').forEach(b=>b.classList.remove('is-active'));
-    if(el && el.classList) el.classList.add('is-active');
-  };
-  window.labtechSectorGo=function(el){
-    const tab=el?.dataset?.tab;
-    if(!tab || typeof switchBenchTab!=='function') return;
-    switchBenchTab(tab); window.labtechSectorActive(el);
-    document.body.classList.remove('labtech-sector-menu-open');
-    document.getElementById('labtech-sector-mobile-toggle')?.setAttribute('aria-expanded','false');
-  };
-  document.addEventListener('DOMContentLoaded',()=>{
-    const bench=document.getElementById('bench-app-view');
-    if(bench){ new MutationObserver(setLayout).observe(bench,{attributes:true,attributeFilter:['class']}); }
-    setLayout();
-    const toggle=document.getElementById('labtech-sector-mobile-toggle');
-    toggle?.addEventListener('click',()=>{
-      const open=document.body.classList.toggle('labtech-sector-menu-open');
-      toggle.setAttribute('aria-expanded',String(open));
-    });
-    document.getElementById('labtech-sector-backdrop')?.addEventListener('click',()=>{
-      document.body.classList.remove('labtech-sector-menu-open');
-      toggle?.setAttribute('aria-expanded','false');
-    });
-    document.querySelectorAll('.labtech-sector-link[data-tab]').forEach(el=>{
-      el.addEventListener('click',()=>window.labtechSectorActive(el));
-    });
-  });
-})();
-</script>
+
 
 </body></html>`);
       win.document.close();
@@ -8432,6 +8395,43 @@ document.addEventListener('DOMContentLoaded', () => {
   window.labtechAgentSend = agentSend;
 })();
 
+
+(function(){
+  function setLayout(){
+    const bench=document.getElementById('bench-app-view');
+    const active=!!bench && !bench.classList.contains('hidden');
+    document.body.classList.toggle('labtech-sector-layout',active);
+    if(!active) document.body.classList.remove('labtech-sector-menu-open');
+  }
+  window.labtechSectorActive=function(el){
+    document.querySelectorAll('.labtech-sector-link').forEach(b=>b.classList.remove('is-active'));
+    if(el && el.classList) el.classList.add('is-active');
+  };
+  window.labtechSectorGo=function(el){
+    const tab=el?.dataset?.tab;
+    if(!tab || typeof switchBenchTab!=='function') return;
+    switchBenchTab(tab); window.labtechSectorActive(el);
+    document.body.classList.remove('labtech-sector-menu-open');
+    document.getElementById('labtech-sector-mobile-toggle')?.setAttribute('aria-expanded','false');
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    const bench=document.getElementById('bench-app-view');
+    if(bench){ new MutationObserver(setLayout).observe(bench,{attributes:true,attributeFilter:['class']}); }
+    setLayout();
+    const toggle=document.getElementById('labtech-sector-mobile-toggle');
+    toggle?.addEventListener('click',()=>{
+      const open=document.body.classList.toggle('labtech-sector-menu-open');
+      toggle.setAttribute('aria-expanded',String(open));
+    });
+    document.getElementById('labtech-sector-backdrop')?.addEventListener('click',()=>{
+      document.body.classList.remove('labtech-sector-menu-open');
+      toggle?.setAttribute('aria-expanded','false');
+    });
+    document.querySelectorAll('.labtech-sector-link[data-tab]').forEach(el=>{
+      el.addEventListener('click',()=>window.labtechSectorActive(el));
+    });
+  });
+})();
 </script>
 </body>
 </html>
