@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- LABTECH_MSI | manutenção incremental v1.5 | 28/12/2026 -->
 <html lang="pt-BR" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
@@ -208,7 +207,9 @@
           <button type="button" onclick="setStoreTab('Acessório')" data-store-tab="Acessório" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">🔌 Acessórios</button>
           <button type="button" onclick="setStoreTab('Hardware / Upgrade')" data-store-tab="Hardware / Upgrade" class="store-tab-btn px-4 py-2 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-300 hover:border-purple-400/60 font-semibold text-xs tracking-wide transition">💻 Hardware & Kits</button>
         </div>
-        <span data-role="store-items-counter" class="text-xs text-slate-400 font-medium"></span>
+        <span id="store-items-counter" class="text-xs text-slate-400 font-medium"></span>
+      </div>
+        <span id="store-items-counter" class="text-xs text-slate-400 font-medium"></span>
       </div>
       
       <div id="public-store-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
@@ -595,6 +596,7 @@
       <button type="button" id="tab-btn-drive" onclick="switchBenchTab('drive')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">☁️ Acervo Drive (5TB)</button>
       <button type="button" id="tab-btn-courses" onclick="switchBenchTab('courses')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🎓 Meus Cursos</button>
       <button type="button" id="tab-btn-ailab" onclick="switchBenchTab('ailab')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🧠 Bancada IA, YouTube & Recibos</button>
+      <button type="button" id="tab-btn-brain" onclick="switchBenchTab('brain')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🧠 Cérebro Técnico</button>
     </div>
   </div>
 
@@ -701,13 +703,8 @@
             <button type="button" onclick="loadSamplePanic()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Carregar Exemplo</button>
           </div>
           <textarea id="panic-input" rows="6" placeholder="Cole aqui o texto do arquivo panic-full-XXXX.ips do iPhone..." class="w-full p-3 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-200 text-xs font-mono"></textarea>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="analyzePanicFull()" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-extrabold text-xs transition">🔎 Analisar Causa Provável</button>
-            <button type="button" onclick="sendPanicToAi()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs transition">🤖 Mandar p/ Especialista IA</button>
-          </div>
-          <p class="text-[11px] text-amber-300">O log será sanitizado e preparado na IA para sua revisão. O envio só ocorre quando você clicar manualmente em Enviar na conversa.</p>
+          <button type="button" onclick="analyzePanicFull()" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-extrabold text-xs transition">🔎 Analisar Causa Provável</button>
           <div id="panic-result" class="space-y-2 text-xs"></div>
-          <div id="panic-ai-status" class="text-xs text-slate-400" aria-live="polite"></div>
         </div>
       </div>
 
@@ -877,7 +874,6 @@
         <button type="button" onclick="filterIphoneGuide('fonte')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">⚡ Fonte</button>
         <button type="button" onclick="filterIphoneGuide('boot')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">🔋 Boot & NAND</button>
         <button type="button" onclick="filterIphoneGuide('coldtest')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-amber-400 font-bold">🔬 Cold / Hot Test</button>
-        <button type="button" onclick="filterIphoneGuide('carga')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-emerald-400 font-bold">🔌 Falhas de Carga</button>
         <button type="button" onclick="filterIphoneGuide('circuito')" class="px-3 py-1.5 rounded-lg bg-slateDark-950 border border-slate-700 text-slate-300 hover:border-sky-400 font-bold">🔬 Display / Face ID / USB</button>
       </div>
     </div>
@@ -1701,6 +1697,73 @@
     </div>
 
     <!-- ABA: ACERVO GOOGLE DRIVE -->
+
+    <!-- ABA: CÉREBRO TÉCNICO LABTECH (FASE 1 - INTERFACE) -->
+    <div id="bench-tab-brain" class="bench-tab-content hidden space-y-6">
+      <div class="glass-card rounded-2xl p-6 border border-cyan-500/30 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">LABTECH AI • Conhecimento técnico</div>
+            <h3 class="text-xl font-extrabold text-white mt-1">🧠 Cérebro Técnico</h3>
+            <p class="text-sm text-slate-400 mt-1">Central de conhecimento para apoiar triagem, diagnóstico, reparo, testes e entrega.</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-500/10 border border-amber-500/30 text-amber-300">Backend ainda não conectado</span>
+        </div>
+        <div class="rounded-xl bg-slateDark-950 border border-slate-800 p-4 text-sm text-slate-300">
+          <strong class="text-amber-300">Etapa inicial:</strong> esta tela prepara a integração. Nenhum arquivo será enviado, nenhum conteúdo será indexado e nenhum dado será gravado no Supabase até configurarmos e testarmos o serviço seguro de processamento.
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div class="glass-card rounded-xl p-4 border border-slate-800"><div class="text-xs text-slate-400">Fontes cadastradas</div><div class="text-2xl font-black text-white mt-1">—</div><div class="text-[11px] text-slate-500">Aguardando conexão</div></div>
+        <div class="glass-card rounded-xl p-4 border border-slate-800"><div class="text-xs text-slate-400">Documentos processados</div><div class="text-2xl font-black text-white mt-1">—</div><div class="text-[11px] text-slate-500">Aguardando conexão</div></div>
+        <div class="glass-card rounded-xl p-4 border border-slate-800"><div class="text-xs text-slate-400">Casos técnicos</div><div class="text-2xl font-black text-white mt-1">—</div><div class="text-[11px] text-slate-500">Aguardando conexão</div></div>
+        <div class="glass-card rounded-xl p-4 border border-slate-800"><div class="text-xs text-slate-400">Soluções validadas</div><div class="text-2xl font-black text-white mt-1">—</div><div class="text-[11px] text-slate-500">Aguardando confirmação técnica</div></div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <h4 class="font-bold text-white">📥 Fontes que serão integradas</h4>
+          <div class="space-y-2 text-sm text-slate-300">
+            <div class="flex justify-between gap-3 border-b border-slate-800 pb-2"><span>PDFs e apostilas</span><span class="text-amber-300 text-xs">Planejado</span></div>
+            <div class="flex justify-between gap-3 border-b border-slate-800 pb-2"><span>Vídeos e aulas gravadas</span><span class="text-amber-300 text-xs">Planejado</span></div>
+            <div class="flex justify-between gap-3 border-b border-slate-800 pb-2"><span>Esquemáticos e Boardviews</span><span class="text-amber-300 text-xs">Planejado</span></div>
+            <div class="flex justify-between gap-3 border-b border-slate-800 pb-2"><span>Telegram (exportação ou integração autorizada)</span><span class="text-amber-300 text-xs">Planejado</span></div>
+            <div class="flex justify-between gap-3"><span>Ordens de serviço e casos anteriores</span><span class="text-amber-300 text-xs">Planejado</span></div>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <h4 class="font-bold text-white">🧪 Estado do conhecimento</h4>
+          <div class="space-y-2 text-sm">
+            <div class="rounded-lg bg-slateDark-950 border border-slate-800 p-3"><strong class="text-cyan-300">Hipótese</strong><p class="text-xs text-slate-400 mt-1">Possibilidade sugerida pela IA ou pelo técnico.</p></div>
+            <div class="rounded-lg bg-slateDark-950 border border-slate-800 p-3"><strong class="text-amber-300">Em validação</strong><p class="text-xs text-slate-400 mt-1">Teste ainda não concluído.</p></div>
+            <div class="rounded-lg bg-slateDark-950 border border-slate-800 p-3"><strong class="text-emerald-300">Validada</strong><p class="text-xs text-slate-400 mt-1">Solução confirmada pelo técnico após resultado explícito.</p></div>
+            <div class="rounded-lg bg-slateDark-950 border border-slate-800 p-3"><strong class="text-rose-300">Não resolveu</strong><p class="text-xs text-slate-400 mt-1">Tentativa registrada sem sucesso.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h4 class="font-bold text-white">🔎 Consulta ao Cérebro Técnico</h4>
+        <textarea id="brain-query-preview" rows="3" disabled placeholder="Ex.: iPhone 11 não liga, consumo inicial de 0,08 A. Quais testes devo realizar?" class="w-full px-3 py-3 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-400 text-sm opacity-70"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" disabled class="px-4 py-2 rounded-xl bg-cyan-600/40 text-cyan-100 font-bold text-xs opacity-60 cursor-not-allowed">Consultar conhecimento</button>
+          <span class="text-xs text-slate-500">Será habilitado após configurar autenticação e API segura.</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 space-y-2">
+        <h4 class="font-bold text-white">🔐 Próxima integração técnica</h4>
+        <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-400">
+          <li>Criar e auditar as tabelas técnicas no Supabase, sem alterar as tabelas atuais da loja.</li>
+          <li>Configurar Storage privado e políticas RLS restritas ao usuário autorizado.</li>
+          <li>Criar uma função server-side para receber arquivos e processar conteúdo sem expor chaves secretas no HTML.</li>
+          <li>Implementar extração de PDF e busca contextual; depois adicionar vídeos, imagens, esquemáticos e fontes autorizadas.</li>
+          <li>Conectar esta tela e a Bancada IA, mantendo a confirmação do técnico para validar soluções e executar ações na OS.</li>
+        </ol>
+      </div>
+    </div>
+
     <div id="bench-tab-drive" class="bench-tab-content hidden space-y-6">
       <div class="glass-card rounded-2xl p-6">
         <h3 class="font-bold text-white text-lg mb-4">☁️ Indexar Arquivo / Pasta do Google Drive (5TB)</h3>
@@ -1853,20 +1916,7 @@
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div id="labtech-maintenance-bot" class="glass-card rounded-2xl p-5 sm:p-6 border border-emerald-500/35 space-y-4 mb-6">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <div><h3 class="font-bold text-white text-lg">🧠 BOT DE MANUTENÇÃO LABTECH</h3><p class="text-xs text-slate-400">Central de apoio integrada às OS e à bancada técnica. A análise é preparada para a IA já existente.</p></div>
-    <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-extrabold">MÓDULO INICIAL</span>
-  </div>
-  <div class="grid md:grid-cols-2 gap-3">
-    <label class="text-xs text-slate-300 space-y-1">Vincular Ordem de Serviço<select id="maintbot-os-select" onchange="labMaintBotLoadOS()" class="w-full px-3 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white"><option value="">Selecione uma OS ativa...</option></select></label>
-    <div class="text-xs text-slate-300 space-y-1">Contexto da OS selecionada<div id="maintbot-os-summary" class="min-h-[42px] p-3 rounded-xl bg-slateDark-950 border border-slate-800 text-slate-400">Selecione uma OS para carregar modelo, defeito e status.</div></div>
-  </div>
-  <label class="block text-xs text-slate-300 space-y-1">Anotações da bancada (medições, consumo, testes já realizados)<textarea id="maintbot-notes" rows="3" placeholder="Ex.: fonte assimétrica 0,08 A; linha VPH_PWR em curto; aquecimento próximo ao PMIC..." class="w-full px-3 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-xs"></textarea></label>
-  <div class="flex flex-wrap gap-2"><button type="button" onclick="labMaintBotPrepareAnalysis()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">🤖 Preparar análise técnica</button><button type="button" onclick="labMaintBotClear()" class="px-4 py-2.5 rounded-xl bg-slateDark-800 border border-slate-700 text-slate-300 font-bold text-xs">Limpar contexto</button></div>
-  <p id="maintbot-feedback" class="text-[11px] text-slate-400">Segurança: este módulo não altera OS, orçamento, estoque ou status. A análise só é enviada após sua ação e depende da configuração da IA.</p>
-</div>
-<h3 class="font-bold text-white text-lg">🤖 Mentor & Simulador de Bancada IA</h3>
+            <h3 class="font-bold text-white text-lg">🤖 Mentor & Simulador de Bancada IA</h3>
             <p class="text-[11px] text-slate-400">Fluxograma visual + diagnóstico guiado passo a passo baseado em inicialização.</p>
           </div>
           <button type="button" onclick="resetBenchChatSimulator()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 text-[11px] font-bold transition">
@@ -2354,6 +2404,7 @@
       </div>
     </div>
   </div>
+</div>
 
   <div class="fixed bottom-16 md:bottom-6 right-4 z-50">
     <div id="chatbot-window" class="hidden mb-3 w-80 sm:w-96 glass-card rounded-2xl border border-cyan-500/30 shadow-2xl overflow-hidden flex flex-col">
@@ -2393,7 +2444,7 @@
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Senha</label>
-          <input id="bench-password-input" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400" />
+          <input id="bench-password-input" type="password" autocomplete="current-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400" />
         </div>
         <p id="login-error-msg" class="hidden text-xs text-rose-400 text-center"></p>
         <button id="login-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">Entrar na Bancada</button>
@@ -2437,7 +2488,7 @@
     </div>
   </div>
   <script>
-    const SUPABASE_URL = 'https://shhqlfxptomageoxlxbu.supabase.co';
+     SUPABASE_URL = 'https://shhqlfxptomageoxlxbu.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_JumNMKTABz50bB040Gm_iQ_eWvvjTxB';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -2652,7 +2703,7 @@ let currentBannerIdx = 0;
 
     function renderPublicStore() {
       const grid = document.getElementById('public-store-grid');
-      const counters = document.querySelectorAll('[data-role="store-items-counter"]');
+      const counter = document.getElementById('store-items-counter');
       if (!grid) return;
 
       const query = (document.getElementById('store-search-input')?.value || '').toLowerCase().trim();
@@ -2674,9 +2725,9 @@ let currentBannerIdx = 0;
         return matchesCat && matchesQuery;
       });
 
-      counters.forEach(counter => {
+      if (counter) {
         counter.textContent = `${items.length} ${items.length === 1 ? 'item disponível' : 'itens disponíveis'}`;
-      });
+      }
 
       if (!items.length) {
         grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-4 glass-card rounded-2xl p-10 text-center space-y-2 border border-slate-800"><p class="text-slate-200 font-semibold text-sm">Nenhum produto encontrado nesta categoria.</p><p class="text-xs text-slate-400">Fale com a bancada pelo WhatsApp (84) 99121-6849 para consultar disponibilidade.</p></div>`;
@@ -2896,19 +2947,11 @@ let currentBannerIdx = 0;
     }
 
     async function approveCustomerQuote(osId, model, price) {
-  const { data, error } = await supabaseClient.rpc('aprovar_orcamento_cliente', {
-    p_os_id: osId
-  });
-  if (error || !data) {
-    return alert('Não foi possível aprovar online (o orçamento pode já ter sido aprovado).');
-  }
-  await searchCustomerOS();
-  window.open(
-    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Olá LABTECH_MSI! Aprovo o orçamento da ${osId} (${model}) no valor de ${formatCurrency(price)}.`)}`,
-    '_blank',
-    'noopener,noreferrer'
-  );
-}
+      const { error } = await supabaseClient.from('orders').update({ status: 'Em Reparo' }).eq('id', osId);
+      if (error) return alert('Não foi possível aprovar online: ' + error.message);
+      await searchCustomerOS();
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Olá LABTECH_MSI! Aprovo o orçamento da ${osId} (${model}) no valor de ${formatCurrency(price)}.`)}`, '_blank', 'noopener,noreferrer');
+    }
 
     function copyPixCode(text) {
       navigator.clipboard.writeText(text).then(() => alert('Código PIX Copia e Cola copiado!')).catch(() => alert('Código PIX: ' + text));
@@ -2992,7 +3035,7 @@ let currentBannerIdx = 0;
       alert('Chave PIX atualizada com sucesso!');
     }
 
-    const ALL_BENCH_TABS = ['overview', 'orders', 'trade', 'knowledge', 'techlab', 'finance', 'catalog', 'returns', 'drive', 'courses', 'ailab', 'checklists', 'investments', 'suppliers', 'labpro'];
+    const ALL_BENCH_TABS = ['overview', 'orders', 'trade', 'knowledge', 'techlab', 'finance', 'catalog', 'returns', 'drive', 'courses', 'ailab', 'brain', 'checklists', 'investments', 'suppliers', 'labpro'];
     function switchBenchTab(tab) {
       ALL_BENCH_TABS.forEach(t => {
         const panel = document.getElementById(`bench-tab-${t}`);
@@ -3096,7 +3139,6 @@ let currentBannerIdx = 0;
       renderProtectorList();
       initBenchmarkSelectors();
       populateOsPartsSelect();
-      labMaintBotRefreshOSOptions();
     }
 
     function renderBenchDashboard() {
@@ -5897,27 +5939,80 @@ async function submitPdvOrder() {
 function printLastPdvReceipt() {
   if (!lastPdvOrderData) return alert('Gere uma Ordem de Serviço primeiro.');
   const d = lastPdvOrderData;
-  const itemsRows = (Array.isArray(d.items) ? d.items : []).map(it =>
-    `<tr><td style="padding:3px 0;">${escapeHTML(it.name || '')}</td><td style="text-align:right;padding:3px 0;">${formatCurrency(Number(it.sell) || 0)}</td></tr>`
+  const itemsRows = d.items.map(it =>
+    `<tr><td style="padding:3px 0;">${escapeHTML(it.name)}</td><td style="text-align:right;padding:3px 0;">${formatCurrency(it.sell)}</td></tr>`
   ).join('');
-  const laborRow = Number(d.extraLabor) > 0
-    ? `<tr><td style="padding:3px 0;">Mão de Obra Extra</td><td style="text-align:right;padding:3px 0;">${formatCurrency(Number(d.extraLabor))}</td></tr>`
+  const laborRow = d.extraLabor > 0
+    ? `<tr><td style="padding:3px 0;">Mão de Obra Técnica</td><td style="text-align:right;padding:3px 0;">${formatCurrency(d.extraLabor)}</td></tr>`
     : '';
 
-  const win = window.open('', '_blank', 'width=420,height=640');
-  if (!win) return alert('Permita pop-ups para imprimir o cupom térmico.');
-
-  win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cupom ${escapeHTML(d.osId || '')}</title><style>body{font-family:monospace;padding:16px;max-width:320px;margin:auto;color:#111}table{width:100%;border-collapse:collapse;font-size:12px}.line{border-top:1px dashed #333;margin:10px 0}</style></head><body><strong>LABTECH_MSI</strong><br><small>${escapeHTML(d.date || '')}</small><div class="line"></div><div><strong>OS:</strong> ${escapeHTML(d.osId || '')}<br><strong>Cliente:</strong> ${escapeHTML(d.client || '')}<br><strong>Modelo:</strong> ${escapeHTML(d.model || '')}<br><strong>Defeito:</strong> ${escapeHTML(d.issue || '')}</div><div class="line"></div><table>${itemsRows}${laborRow}</table><div class="line"></div><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>TOTAL</span><span>${formatCurrency(Number(d.grandTotal) || 0)}</span></div><div class="line"></div><small>Garantia conforme condições informadas na ordem de serviço.</small><script>window.onload=()=>window.print();<\/script></body></html>`);
+  const win = window.open('', '_blank', 'width=340,height=600');
+  win.document.write(`
+    <html>
+      <head>
+        <title>Cupom ${d.osId}</title>
+        <style>
+          body { font-family: 'Courier New', monospace; width: 270px; margin: 0 auto; padding: 10px; color: #000; font-size: 12px; }
+          .center { text-align: center; }
+          .bold { font-weight: bold; }
+          .line { border-top: 1px dashed #000; margin: 8px 0; }
+          table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        </style>
+      </head>
+      <body onload="window.print(); setTimeout(() => window.close(), 500);">
+        <div class="center bold" style="font-size:15px;">LABTECH_MSI</div>
+        <div class="center" style="font-size:10px;">Assistência Técnica Especializada</div>
+        <div class="center" style="font-size:10px;">Rua 8 de Dezembro - Ceará-Mirim/RN</div>
+        <div class="center" style="font-size:10px;">WhatsApp: (84) 99121-6849</div>
+        <div class="line"></div>
+        <div class="center bold" style="font-size:13px;">COMPROVANTE DE OS: ${d.osId}</div>
+        <div class="center" style="font-size:10px;">${d.date}</div>
+        <div class="line"></div>
+        <div><span class="bold">Cliente:</span> ${escapeHTML(d.client)}</div>
+        <div><span class="bold">Fone:</span> ${escapeHTML(d.phone)}</div>
+        <div><span class="bold">Aparelho:</span> ${escapeHTML(d.model)}</div>
+        <div><span class="bold">Status:</span> ${escapeHTML(d.status)}</div>
+        <div><span class="bold">Defeito:</span> ${escapeHTML(d.issue)}</div>
+        ${d.solution ? `<div><span class="bold">Serviço:</span> ${escapeHTML(d.solution)}</div>` : ''}
+        <div class="line"></div>
+        <table>
+          <thead><tr><th style="text-align:left;">Descrição</th><th style="text-align:right;">Valor</th></tr></thead>
+          <tbody>
+            ${itemsRows || '<tr><td colspan="2">Avaliação / Serviço Técnico</td></tr>'}
+            ${laborRow}
+          </tbody>
+        </table>
+        <div class="line"></div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;" class="bold">
+          <span>TOTAL:</span>
+          <span>${formatCurrency(d.grandTotal)}</span>
+        </div>
+        <div class="line"></div>
+        <div class="center" style="font-size:10px;">Garantia de 90 dias sobre o serviço executado.</div>
+        <div class="center" style="font-size:10px;margin-top:4px;">Acompanhe online em nosso portal!</div>
+        <br><br>
+        <div class="center">___________________________</div>
+        <div class="center" style="font-size:10px;">Assinatura do Cliente</div>
+      </body>
+    </html>
+  `);
   win.document.close();
 }
 
 function sendLastPdvWhatsApp() {
   if (!lastPdvOrderData) return alert('Gere uma Ordem de Serviço primeiro.');
   const d = lastPdvOrderData;
-  const digits = String(d.phone || '').replace(/\D/g, '');
-  const phone = digits ? (digits.startsWith('55') ? digits : '55' + digits) : WHATSAPP_NUMBER;
-  const msg = `*LABTECH_MSI — Cupom de Atendimento*\n*OS:* ${d.osId || ''}\n*Cliente:* ${d.client || ''}\n*Equipamento:* ${d.model || ''}\n*Serviço:* ${d.solution || d.issue || ''}\n*Total:* ${formatCurrency(Number(d.grandTotal) || 0)}`;
-  window.open(`https://api.whatsapp.com/send/?phone=${phone}&text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+  const cleanPhone = d.phone.replace(/\D/g, '');
+  const fullPhone = cleanPhone.startsWith('55') ? cleanPhone : '55' + cleanPhone;
+  const msg = `Olá, *${d.client}*! 👋\n\nSegue o comprovante da sua Ordem de Serviço na *LABTECH_MSI*:\n\n` +
+    `📋 *OS:* ${d.osId}\n` +
+    `📱 *Equipamento:* ${d.model}\n` +
+    `⚠️ *Defeito:* ${d.issue}\n` +
+    (d.solution ? `🛠️ *Serviço/Peças:* ${d.solution}\n` : '') +
+    `📌 *Status:* ${d.status}\n` +
+    `💰 *Valor Total:* ${formatCurrency(d.grandTotal)}\n\n` +
+    `Você pode consultar o andamento e PIX a qualquer momento pelo nosso portal oficial:\n${window.location.origin + window.location.pathname}`;
+  window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
 
@@ -5970,7 +6065,6 @@ function openLabProSub(sub) {
   if (sub === 'compat' && typeof renderCompatDisplay === 'function') renderCompatDisplay();
   if (sub === 'iphoneguide' && typeof renderIphoneGuide === 'function') renderIphoneGuide();
 }
-window.openLabProSub = openLabProSub;
 
     // --- 1. BOARDVIEW PRO ---
     const BV_STORAGE_KEY = 'labtech_bv_boards_v2';
@@ -6227,53 +6321,6 @@ window.openLabProSub = openLabProSub;
       out.innerHTML = hits.length
         ? hits.map(h => `<div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30"><strong class="text-rose-300 block">🎯 ${h.title}</strong><p class="text-slate-300 mt-1">${h.desc}</p></div>`).join('')
         : '<div class="p-3 rounded-xl bg-slateDark-950 border border-slate-700 text-slate-300">Nenhuma assinatura clássica (prs0, mic1, mic2, TG0B, I2C, NAND) encontrada automaticamente. Verifique a linha <code>panicString</code> no topo do log.</div>';
-    }
-
-    // --- SANITIZAÇÃO E PREPARAÇÃO DO PANIC-FULL PARA A IA ---
-    function sanitizePanicLog(raw) {
-      let text = String(raw || '');
-      if (!text.trim()) return '';
-      // Redação best-effort de identificadores comuns; não garante anonimização completa.
-      const patterns = [
-        [/\b(?:imei|meid|udid|serial(?:\s*(?:number|no\.?))?)\s*[:=]\s*[A-Z0-9-]{6,}\b/gi, '[IDENTIFICADOR REMOVIDO]'],
-        [/\b(?:ecid)\s*[:=]\s*[A-F0-9]{8,}\b/gi, '[ECID REMOVIDO]'],
-        [/\b[\w.+-]+@[\w.-]+\.[A-Z]{2,}\b/gi, '[EMAIL REMOVIDO]'],
-        [/(?<!\d)(?:\+?\d[\d ().-]{7,}\d)(?!\d)/g, '[TELEFONE/NUMERO REMOVIDO]'],
-        [/[A-Z]:\\Users\\[^\\\s]+/gi, '[CAMINHO DE USUARIO REMOVIDO]'],
-        [/\/Users\/[^/\s]+/g, '[CAMINHO DE USUARIO REMOVIDO]'],
-        [/\/home\/[^/\s]+/g, '[CAMINHO DE USUARIO REMOVIDO]'],
-      ];
-      for (const [pattern, replacement] of patterns) text = text.replace(pattern, replacement);
-      return text.slice(0, 18000);
-    }
-
-    function sendPanicToAi() {
-      const input = document.getElementById('panic-input');
-      const status = document.getElementById('panic-ai-status');
-      const aiInput = document.getElementById('lab-ai-input');
-      const raw = input?.value || '';
-      if (!raw.trim()) {
-        if (status) status.textContent = 'Cole um log Panic-Full antes de preparar a análise.';
-        return;
-      }
-      if (!aiInput) {
-        if (status) status.textContent = 'Campo da IA não encontrado. Abra a área Mentor/Especialista IA.';
-        return;
-      }
-      const sanitized = sanitizePanicLog(raw);
-      const prompt = [
-        'Atue como especialista em diagnóstico de placas Apple/iPhone.',
-        'Analise o Panic-Full abaixo. Separe evidências do log, hipóteses, testes de bancada seguros e próximos passos. Não trate hipótese como certeza.',
-        'Considere modelo do aparelho e histórico somente se forem informados; peça dados ausentes. Não recomende troca de componentes sem testes.',
-        'LOG PANIC-FULL (sanitização automática best-effort; revise antes de enviar):',
-        sanitized
-      ].join('\n\n');
-      aiInput.value = prompt;
-      aiInput.dispatchEvent(new Event('input', { bubbles: true }));
-      if (typeof switchBenchTab === 'function') switchBenchTab('ailab');
-      if (typeof openLabProSub === 'function') openLabProSub('ai');
-      if (status) status.textContent = 'Log sanitizado e preparado na conversa da IA. Revise o conteúdo e clique em Enviar quando estiver pronto. O envio não foi automático.';
-      aiInput.focus();
     }
 
     // --- 3. BANCADA ADB & WEBUSB ---
@@ -6935,6 +6982,33 @@ function openExternalTechSearch(site) {
 
       malhasBtn.insertAdjacentHTML('afterend', `
         <button type="button" onclick="openLabProSub('ai')" id="labpro-btn-ai" class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-purple-500/40 text-purple-300 font-bold text-xs transition">🤖 Especialista IA</button>
+        <button type="button" onclick="openLabProSub('maintenancebot')" id="labpro-btn-maintenancebot" class="px-3.5 py-2 rounded-xl bg-slateDark-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition">🧰 Bot de Manutenção</button>
+      `);
+
+      labTab.insertAdjacentHTML('beforeend', `
+        <section id="labpro-maintenancebot" class="hidden space-y-4">
+          <div class="glass-card rounded-2xl p-4 border border-emerald-500/30 space-y-3">
+            <div class="border-b border-slate-800 pb-3">
+              <h4 class="font-bold text-emerald-300 text-base">🧰 Bot de Manutenção LABTECH</h4>
+              <p class="text-xs text-slate-400 mt-1">Selecione uma OS para organizar o contexto técnico e preparar uma análise no Especialista IA.</p>
+            </div>
+            <label class="block text-xs font-bold text-slate-300" for="lab-maint-os-select">Ordem de Serviço</label>
+            <div class="flex flex-wrap gap-2">
+              <select id="lab-maint-os-select" onchange="labMaintBotLoadOS()" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-xs">
+                <option value="">Selecione uma OS...</option>
+              </select>
+              <button type="button" onclick="labMaintBotRefreshOSOptions()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">↻ Atualizar OS</button>
+            </div>
+            <div id="lab-maint-os-summary" class="p-3 rounded-xl bg-slateDark-950 border border-slate-800 text-xs text-slate-400">Nenhuma OS selecionada.</div>
+            <label class="block text-xs font-bold text-slate-300" for="lab-maint-notes">Anotações e medições da bancada</label>
+            <textarea id="lab-maint-notes" rows="4" placeholder="Ex.: consumo na fonte, tensão medida, comportamento, testes realizados..." class="w-full px-3 py-2 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-xs"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="labMaintBotPrepareAnalysis()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">🤖 Preparar análise na IA</button>
+              <button type="button" onclick="labMaintBotClear()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">Limpar</button>
+            </div>
+            <p class="text-[11px] text-amber-300">Segurança: o Bot apenas prepara a análise. Não altera OS, orçamento, estoque ou status e não grava soluções automaticamente.</p>
+          </div>
+        </section>
       `);
 
       labTab.insertAdjacentHTML('beforeend', `
@@ -6994,18 +7068,87 @@ function openExternalTechSearch(site) {
       _origOpenLabProSub(sub);
       const aiPanel = document.getElementById('labpro-ai');
       const aiBtn = document.getElementById('labpro-btn-ai');
+      const botPanel = document.getElementById('labpro-maintenancebot');
+      const botBtn = document.getElementById('labpro-btn-maintenancebot');
       if (aiPanel) aiPanel.classList.toggle('hidden', sub !== 'ai');
+      if (botPanel) botPanel.classList.toggle('hidden', sub !== 'maintenancebot');
       if (aiBtn) {
         aiBtn.className = sub === 'ai'
           ? 'px-3.5 py-2 rounded-xl bg-purple-500 text-slate-950 font-extrabold text-xs transition'
           : 'px-3.5 py-2 rounded-xl bg-slateDark-800 border border-purple-500/40 text-purple-300 font-bold text-xs transition';
       }
+      if (botBtn) {
+        botBtn.className = sub === 'maintenancebot'
+          ? 'px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs transition'
+          : 'px-3.5 py-2 rounded-xl bg-slateDark-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition';
+      }
+      if (sub === 'maintenancebot') labMaintBotRefreshOSOptions();
       if (sub === 'ai') {
         ['boardview', 'panicfull', 'adb', 'malhas'].forEach(s => {
           document.getElementById(`labpro-${s}`)?.classList.add('hidden');
         });
       }
     };
+
+    function labMaintBotRefreshOSOptions() {
+      const sel = document.getElementById('lab-maint-os-select');
+      if (!sel) return;
+      const current = sel.value;
+      const orders = Array.isArray(cachedOrders) ? cachedOrders : [];
+      const active = orders.filter(o => !['Entregue', 'Cancelado', 'Cancelada'].includes(String(o.status || '').trim()));
+      sel.innerHTML = '<option value="">Selecione uma OS ativa...</option>' +
+        active.map(o => `<option value="${escapeHTML(o.id)}">${escapeHTML(o.id)} — ${escapeHTML(o.client || 'Cliente')} • ${escapeHTML(o.model || 'Equipamento')}</option>`).join('');
+      if (current && active.some(o => String(o.id) === String(current))) sel.value = current;
+      if (sel.value) labMaintBotLoadOS();
+    }
+
+    function labMaintBotLoadOS() {
+      const id = document.getElementById('lab-maint-os-select')?.value || '';
+      const box = document.getElementById('lab-maint-os-summary');
+      const os = (cachedOrders || []).find(o => String(o.id) === String(id));
+      if (!box) return;
+      if (!os) { box.textContent = 'Nenhuma OS selecionada.'; return; }
+      const details = [
+        `<strong class="text-emerald-300">OS ${escapeHTML(os.id)}</strong>`,
+        `Cliente: ${escapeHTML(os.client || 'Não informado')}`,
+        `Equipamento: ${escapeHTML(os.model || os.device || 'Não informado')}`,
+        `Status: ${escapeHTML(os.status || 'Não informado')}`,
+        `Defeito/observações: ${escapeHTML(os.issue || os.problem || os.observations || os.diagnosis || 'Não informado')}`
+      ];
+      box.innerHTML = details.join('<br>');
+    }
+
+    function labMaintBotPrepareAnalysis() {
+      const id = document.getElementById('lab-maint-os-select')?.value || '';
+      const os = (cachedOrders || []).find(o => String(o.id) === String(id));
+      if (!os) return alert('Selecione uma OS antes de preparar a análise.');
+      const notes = (document.getElementById('lab-maint-notes')?.value || '').trim();
+      const prompt = [
+        'LABTECH — ANÁLISE TÉCNICA DE ORDEM DE SERVIÇO',
+        `OS: ${os.id}`,
+        `Equipamento/modelo: ${os.model || os.device || 'Não informado'}`,
+        `Categoria: ${os.category || os.type || 'Não informada'}`,
+        `Sintoma/defeito relatado: ${os.issue || os.problem || os.observations || os.diagnosis || 'Não informado'}`,
+        `Status atual: ${os.status || 'Não informado'}`,
+        `Medições e testes informados pelo técnico: ${notes || 'Ainda não informados'}`,
+        '',
+        'Organize uma sequência segura de diagnóstico, indique medições a confirmar e hipóteses sem afirmar defeito sem evidência. Peça dados que estiverem faltando. Não recomende jumper sem conferência do esquema/boardview do modelo. Não altere a OS, orçamento, estoque ou status.'
+      ].join('\n');
+      const aiInput = document.getElementById('lab-ai-input');
+      if (!aiInput) return alert('A área Especialista IA ainda não foi carregada. Abra a aba novamente e tente outra vez.');
+      aiInput.value = prompt;
+      openLabProSub('ai');
+      aiInput.focus();
+    }
+
+    function labMaintBotClear() {
+      const sel = document.getElementById('lab-maint-os-select');
+      const notes = document.getElementById('lab-maint-notes');
+      const box = document.getElementById('lab-maint-os-summary');
+      if (sel) sel.value = '';
+      if (notes) notes.value = '';
+      if (box) box.textContent = 'Nenhuma OS selecionada.';
+    }
 
     function labAiSaveKey() {
       const val = (document.getElementById('lab-ai-key')?.value || '').trim();
@@ -7538,176 +7681,7 @@ labAiSend = async function() {
     switchBenchTab(defaultTab);
   }
 }
-window.openNavPillar = openNavPillar;
-    // ================= ENGENHARIA & DIAGNÓSTICO IPHONE =================
-const IPHONE_ENGINEERING_DB = [
-  {
-    cat: 'fonte',
-    badge: '⚡ FONTE: 0mA',
-    title: 'Consumo 0mA ao apertar Power (PMU não acorda)',
-    checks: [
-      'Medir alimentação primária da PMU: PP_VDD_MAIN (U3300) e PP_VDD_BOOST (U3100).',
-      'Checar sinal de 1.8V do botão Power (ao pressionar, aterra o pino H14). Se faltar, testar flex ou fazer jumper.',
-      'Verificar cristal de clock Y3000 da PMU.'
-    ]
-  },
-  {
-    cat: 'fonte',
-    badge: '⚡ FONTE: 0~40mA',
-    title: 'Consumo 0 a 40mA (PMU OK • CPU não trabalha)',
-    checks: [
-      'Checar sinal de Reset de 1.8V da CPU — se ausente, pode haver solda fria/pad solto (reballing CPU).',
-      'Verificar cristal de clock Y1000 da CPU.',
-      'Medir as 16 linhas de alimentação baixa da CPU em busca de curto ou falha na PMU.'
-    ]
-  },
-  {
-    cat: 'fonte',
-    badge: '⚡ FONTE: 50~80mA',
-    title: 'Consumo 50 a 80mA (PMU e CPU OK • Falha na NAND)',
-    checks: [
-      'Conectar ao PC e verificar se entra em modo DFU no 3uTools. Se reconhecer, tentar atualizar/restaurar.',
-      'Se não reconhecer, remover a NAND e conectar ao PC: se o 3uTools detectar sem a NAND, trocar NAND e restaurar.',
-      'Se ainda não detectar, checar malhas de controle USB (Hydra/U6300).'
-    ]
-  },
-  {
-    cat: 'fonte',
-    badge: '⚡ FONTE: 0-50-80-50-0mA',
-    title: 'Consumo oscilando e zerando (RAM ou Barramento I2C)',
-    checks: [
-      'Inspecionar placa sob microscópio (oxidação ou componente derrubado).',
-      'Medir tensão de 1.8V nas malhas I2C da CPU — qualquer componente em curto/aberto nessa linha trava o boot.',
-      'Conectar via porta COM/serial para ler o código de erro do iBoot Panic.'
-    ]
-  },
-  {
-    cat: 'fonte',
-    badge: '⚡ FONTE: >200mA',
-    title: 'Consumo acima de 200mA ao ligar (Curto secundário LDO)',
-    checks: [
-      'Indica curto em uma das 30 linhas LDO/BUCK de baixa tensão da PMU.',
-      'Medir resistência/condução reversa nas saídas da PMU e usar breu (rosin) ou câmera térmica para localizar o componente aquecendo.'
-    ]
-  },
-  {
-    cat: 'boot',
-    badge: '🔋 SEQUÊNCIA POWER-ON',
-    title: 'Caminho do Boot: Bateria → PMU → CPU → NAND',
-    checks: [
-      '1. Conector J3200 entrega PP_BATT_VCC → U3300 gera PP_VDD_MAIN → U3100 gera PP_VDD_BOOST.',
-      '2. Botão Power aterra 1.8V (pino H14) → PMU libera 30 linhas (LDO/BUCK) + 16 linhas + Reset para CPU.',
-      '3. CPU faz autoteste, devolve sinal de retenção à PMU, checa periféricos e EEPROM via I2C e acorda a NAND.'
-    ]
-  },
-  {
-    cat: 'boot',
-    badge: '💾 NAND (POWER & SINAIS)',
-    title: 'Alimentações e Sinais críticos da NAND',
-    checks: [
-      'Alimentações: PP3V0_NAND • PP1V8_IO • PP0V9_NAND.',
-      'Sinais: AP_TO_NAND_RESET_L • PCIE_AP_TO_NAND_RESET_L • AP_TO_NAND_SYS_CLK • SYSTEM_ALIVE • PCIE_NAND_RESREF.'
-    ]
-  },
-  {
-    cat: 'circuito',
-    badge: '📱 DISPLAY OLED (J5700)',
-    title: 'iPhone X+ Display (OLED não usa circuito de Backlight)',
-    checks: [
-      'Alimentações: Pino 1 (PP1V8_DISPLAY_CONN), Pino 8 (PP3V0_DISPLAY_CONN), Pino 12 (PP1V0_DISPLAY_CONN) e PP_VDD_MAIN.',
-      'Sinais: Pino 5 (Reset CPU 1.8V), Pino 3 (AMUX), Pino 9 (PANICB), Pino 16 (Interrupt), Pino 20 (Sync) e linhas MIPI.',
-      'Passo a passo: testar tela original → medir condução reversa no J5700 → checar 1.8V no Pino 5.'
-    ]
-  },
-  {
-    cat: 'circuito',
-    badge: '👆 TOUCH (J5800)',
-    title: 'Circuito de Touch iPhone X (Conector J5800)',
-    checks: [
-      'Alimentações: Pino 8 (10V), Pino 14 (1.8V PMU), Pino 18 (1.1V), Pino 20 (-6.7V), Pino 22 (3.5V), Pino 28 (5.25V).',
-      'Sinais: Pinos 1-4 (SPI CPU), Pino 5 (Reset 1.8V), Pino 6 (Interrupt), Pino 17 (Clock), Pino 21 (32K Clock), Pino 24 (Sync).'
-    ]
-  },
-  {
-    cat: 'circuito',
-    badge: '🔐 FACE ID (DOT / FLOOD / IR)',
-    title: 'Diagnóstico de Face ID (Criptografia, MOSFET e NTC)',
-    checks: [
-      'Dot Projector e Flood Illuminator são criptografados com a CPU, mas podem ser reparados via gravadora/flex.',
-      'Câmera Infravermelha (lente amarela) é pareada com a CPU e não pode ser substituída.',
-      'DOT IC: quando o MOSFET interno abre por falha, o projetor para — exige jumper no MOSFET e regravação. NTC ausente/danificado trava o cadastro do rosto.'
-    ]
-  },
-  {
-    cat: 'circuito',
-    badge: '🔌 USB / HYDRA (J6400 / U6300)',
-    title: 'Detecção de Cabo Lightning e Carga (U6300)',
-    checks: [
-      'Pino 20 do J6400 tem 1.8V em standby; ao plugar o cabo, cai para 0V (GND), avisando o U6300 para acordar o aparelho.',
-      'Pinos 16 e 34 do J6400 detectam qual lado do cabo Lightning foi inserido.',
-      'Se não liga no cabo mas liga no botão (ou não reconhece no PC), conferir pino 20 e linhas do U6300.'
-    ]
-  }
-];
-
-window._iphoneGuideCat = 'all';
-
-function filterIphoneGuide(cat) {
-  window._iphoneGuideCat = cat;
-  renderIphoneGuide();
-}
-
-function renderIphoneGuide() {
-  const el = document.getElementById('iphone-guide-list');
-  if (!el) return;
-  const q = (document.getElementById('iphone-guide-search')?.value || '').toLowerCase().trim();
-
-  // Reaproveita as referências já cadastradas na seção Compatibilidade,
-  // sem duplicar nem inventar valores técnicos.
-  const referenceItems = (typeof LAB_COMPAT_DEFAULT !== 'undefined' ? LAB_COMPAT_DEFAULT : [])
-    .filter(item => /COLD TEST|HOT TEST|FALHA DE CARGA/i.test(item.code))
-    .map(item => ({
-      cat: /FALHA DE CARGA/i.test(item.code) ? 'carga' : 'coldtest',
-      badge: item.code,
-      title: item.func,
-      checks: Array.isArray(item.models) ? item.models : []
-    }));
-
-  const allItems = [...IPHONE_ENGINEERING_DB, ...referenceItems];
-  const filtered = allItems.filter(item => {
-    const hay = `${item.badge} ${item.title} ${(item.checks || []).join(' ')}`.toLowerCase();
-    const matchCat =
-      window._iphoneGuideCat === 'all' ||
-      item.cat === window._iphoneGuideCat ||
-      (window._iphoneGuideCat === 'coldtest' && item.cat === 'fonte');
-    return matchCat && (!q || hay.includes(q));
-  });
-
-  if (!filtered.length) {
-    el.innerHTML = '<p class="p-4 text-sm text-slate-400">Nenhum procedimento encontrado para esta busca.</p>';
-    return;
-  }
-
-  // Escapa todo conteúdo dinâmico antes de inseri-lo no HTML.
-  // Isso protege a renderização caso a base técnica receba dados personalizados no futuro.
-  el.innerHTML = filtered.map(item => `
-    <article class="p-4 rounded-2xl bg-slateDark-950 border border-slate-800 hover:border-sky-500/40 space-y-2.5 transition">
-      <div class="flex items-center justify-between gap-2">
-        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 font-extrabold text-[10px]">${escapeHTML(item.badge)}</span>
-      </div>
-      <h5 class="text-sm font-extrabold text-white">${escapeHTML(item.title)}</h5>
-      <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
-        ${(Array.isArray(item.checks) ? item.checks : []).map(c => `<li>${escapeHTML(c)}</li>`).join('')}
-      </ul>
-    </article>
-  `).join('');
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  renderIphoneGuide();
-});
-
-// ================= COMPATIBILIDADE 4 EM 1 + COLD/HOT TEST =================
+    // ================= COMPATIBILIDADE 4 EM 1 + COLD/HOT TEST =================
 const LAB_COMPAT_DEFAULT = [
     {
       cat: 'ci',
@@ -7802,61 +7776,11 @@ function addCompatItem() {
   renderCompatDisplay();
 }
 
-// BOT DE MANUTENÇÃO LABTECH — integração inicial segura (somente leitura/preparação de contexto).
-function labMaintBotRefreshOSOptions() {
-  const sel = document.getElementById('maintbot-os-select');
-  if (!sel) return;
-  const previous = sel.value;
-  const active = (Array.isArray(cachedOrders) ? cachedOrders : []).filter(o => String(o.status || '').toLowerCase() !== 'entregue');
-  sel.innerHTML = '<option value="">Selecione uma OS ativa...</option>' + active.map(o => `<option value="${String(o.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">${escapeHTML(o.id)} — ${escapeHTML(o.client || 'Cliente')} • ${escapeHTML(o.model || 'Equipamento')}</option>`).join('');
-  if (active.some(o => String(o.id) === previous)) sel.value = previous;
-  labMaintBotLoadOS();
-}
-function labMaintBotLoadOS() {
-  const sel = document.getElementById('maintbot-os-select'); const summary = document.getElementById('maintbot-os-summary');
-  if (!sel || !summary) return;
-  const os = (Array.isArray(cachedOrders) ? cachedOrders : []).find(o => String(o.id) === String(sel.value));
-  if (!os) { summary.textContent = 'Selecione uma OS para carregar modelo, defeito e status.'; return; }
-  summary.textContent = `${os.id} • ${os.model || 'Modelo não informado'} • ${os.status || 'Status não informado'} — ${os.issue || 'Defeito não informado'}`;
-}
-function labMaintBotPrepareAnalysis() {
-  const sel = document.getElementById('maintbot-os-select'); const notes = (document.getElementById('maintbot-notes')?.value || '').trim();
-  const os = (Array.isArray(cachedOrders) ? cachedOrders : []).find(o => String(o.id) === String(sel?.value));
-  if (!os && !notes) { alert('Selecione uma OS ou informe as anotações da bancada.'); return; }
-  const context = [
-    'Você é o BOT DE MANUTENÇÃO LABTECH. Faça uma análise técnica estruturada e conservadora.',
-    os ? `ORDEM DE SERVIÇO: ${os.id}\nEquipamento/modelo: ${os.model || 'Não informado'}\nCategoria: ${os.category || 'Não informada'}\nStatus atual: ${os.status || 'Não informado'}\nDefeito relatado: ${os.issue || 'Não informado'}\nLaudo/diagnóstico já registrado: ${os.diagnosis || 'Ainda não registrado'}` : 'Análise sem OS vinculada.',
-    `ANOTAÇÕES DA BANCADA: ${notes || 'Nenhuma anotação adicional.'}`,
-    'Responda com: (1) resumo do caso; (2) hipóteses em ordem de probabilidade, sem afirmar certeza; (3) testes seguros em sequência, com pontos de medição e valores de referência somente quando conhecidos; (4) o que registrar na OS; (5) critérios para interromper e pedir avaliação adicional.',
-    'Não invente esquemáticos, medições, componentes ou resultados. Diferencie fatos fornecidos de hipóteses. Não altere dados, status, orçamento, estoque ou conclua a OS. Peça confirmação antes de qualquer ação externa.'
-  ].join('\n\n');
-  const feedback = document.getElementById('maintbot-feedback');
-  if (typeof switchBenchTab === 'function') switchBenchTab('labpro');
-  if (typeof openLabProSub === 'function') openLabProSub('ai');
-  const input = document.getElementById('lab-ai-input');
-  if (!input) { if (feedback) feedback.textContent = 'Não foi possível abrir a IA existente. Acesse Bancada Técnica > Lab PRO > IA.'; return; }
-  input.value = context; input.focus(); input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  if (feedback) feedback.textContent = 'Contexto preparado na IA de bancada. Revise as informações e clique em Enviar para iniciar a análise.';
-}
-function labMaintBotClear() {
-  const sel = document.getElementById('maintbot-os-select'); const notes = document.getElementById('maintbot-notes');
-  if (sel) sel.value = ''; if (notes) notes.value = ''; labMaintBotLoadOS();
-  const feedback = document.getElementById('maintbot-feedback'); if (feedback) feedback.textContent = 'Contexto limpo. Nenhuma OS ou dado foi alterado.';
-}
-
 function askCompatToAi(queryText) {
   const prompt = `Preciso de tabela de compatibilidade de bancada (película, bateria, conector de carga ou CI equivalente de sucata) para: "${queryText}". Liste os modelos compatíveis mais comuns no Brasil.`;
-  // A IA de bancada fica dentro de Lab PRO, não na aba de recibos/YouTube.
-  if (typeof switchBenchTab === 'function') switchBenchTab('labpro');
   if (typeof openLabProSub === 'function') openLabProSub('ai');
   const inp = document.getElementById('lab-ai-input') || document.getElementById('diag-notes');
-  if (inp) {
-    inp.value = prompt;
-    inp.focus();
-    inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } else {
-    alert('A área de IA não ficou disponível. Abra Bancada Técnica > Lab PRO > IA e tente novamente.');
-  }
+  if (inp) inp.value = prompt;
 }
 
 function renderCompatDisplay() {
@@ -7913,17 +7837,131 @@ function renderCompatDisplay() {
   }).join('');
 }
 
+// ================= ENGENHARIA & DIAGNÓSTICO IPHONE =================
+const IPHONE_ENGINEERING_DB = [
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: 0mA',
+    title: 'Consumo 0mA ao apertar Power (PMU não acorda)',
+    checks: [
+      'Medir alimentação primária da PMU: PP_VDD_MAIN (U3300) e PP_VDD_BOOST (U3100).',
+      'Checar sinal de 1.8V do botão Power (ao pressionar, aterra o pino H14).',
+      'Verificar cristal de clock Y3000 da PMU.'
+    ]
+  },
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: 0~40mA',
+    title: 'Consumo 0 a 40mA (PMU OK • CPU não trabalha)',
+    checks: [
+      'Checar sinal de Reset de 1.8V da CPU — se ausente, avaliar reballing CPU.',
+      'Verificar cristal de clock Y1000 da CPU.',
+      'Medir as 16 linhas de alimentação baixa da CPU em busca de curto ou falha na PMU.'
+    ]
+  },
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: 50~80mA',
+    title: 'Consumo 50 a 80mA (PMU e CPU OK • Falha na NAND)',
+    checks: [
+      'Conectar ao PC e verificar modo DFU no 3uTools.',
+      'Remover a NAND e testar detecção USB; se voltar, substituir NAND e restaurar.',
+      'Se não detectar, checar malhas de controle USB (Hydra/U6300).'
+    ]
+  },
+  {
+    cat: 'fonte',
+    badge: '⚡ FONTE: >200mA',
+    title: 'Consumo acima de 200mA ao ligar (Curto secundário LDO)',
+    checks: [
+      'Indica curto em uma das 30 linhas LDO/BUCK de baixa tensão da PMU.',
+      'Usar condução reversa, breu (rosin) ou câmera térmica para localizar o componente.'
+    ]
+  },
+  {
+    cat: 'boot',
+    badge: '🔋 SEQUÊNCIA POWER-ON',
+    title: 'Caminho do Boot: Bateria → PMU → CPU → NAND',
+    checks: [
+      'J3200 → PP_BATT_VCC → U3300 (PP_VDD_MAIN) → U3100 (PP_VDD_BOOST).',
+      'Power aterra 1.8V (H14) → PMU libera LDO/BUCK + Reset CPU → CPU checa I2C e acorda NAND.'
+    ]
+  },
+  {
+    cat: 'circuito',
+    badge: '📱 DISPLAY OLED (J5700)',
+    title: 'iPhone X+ Display (OLED sem Backlight)',
+    checks: [
+      'Alimentações: PP1V8_DISPLAY_CONN, PP3V0_DISPLAY_CONN, PP1V0_DISPLAY_CONN e PP_VDD_MAIN.',
+      'Sinais: Reset CPU 1.8V, AMUX, PANICB, Interrupt, Sync e linhas MIPI.'
+    ]
+  },
+  {
+    cat: 'coldtest',
+    badge: '🔬 COLD TEST (DIODO)',
+    title: 'Energia, Carga & Chaves (Referência de Bancada)',
+    checks: [
+      'Bateria (+): ~0.400 a 0.500 | Sense: >0.800 | Carga out: ~0.300 a 0.400.',
+      'Conector de carga: ~0.600 a 0.700 | Power (+): ~0.600 a 0.900 | RTC: ~0.400 a 0.500.'
+    ]
+  },
+  {
+    cat: 'coldtest',
+    badge: '⚡ HOT TEST (DCV)',
+    title: 'Tensões em Operação (Conferência Rápida)',
+    checks: [
+      'Bateria (+): ~3.7V | Saída carga: ~3.7V a 4.2V | Entrada USB: ~5V.',
+      'Display/Câmera Vcc: ~1.8V a 2.9V | Sinais ativos: ~0V a 1.8V.'
+    ]
+  }
+];
 
-// Exportações explícitas para os handlers inline do HTML.
-window.printLastPdvReceipt = printLastPdvReceipt;
-window.sendLastPdvWhatsApp = sendLastPdvWhatsApp;
-window.openLabProSub = openLabProSub;
-window.openNavPillar = openNavPillar;
-window.filterIphoneGuide = filterIphoneGuide;
-window.renderIphoneGuide = renderIphoneGuide;
-window.setCompatCat = setCompatCat;
-window.renderCompatDisplay = renderCompatDisplay;
-window.addCompatItem = addCompatItem;
+window._iphoneGuideCat = window._iphoneGuideCat || 'all';
+
+function filterIphoneGuide(cat) {
+  window._iphoneGuideCat = cat;
+  renderIphoneGuide();
+}
+
+function renderIphoneGuide() {
+  const el = document.getElementById('iphone-guide-list');
+  if (!el) return;
+  const q = (document.getElementById('iphone-guide-search')?.value || '').toLowerCase().trim();
+  const filtered = IPHONE_ENGINEERING_DB.filter(item => {
+    const matchCat = window._iphoneGuideCat === 'all' || item.cat === window._iphoneGuideCat;
+    const hay = `${item.badge} ${item.title} ${item.checks.join(' ')}`.toLowerCase();
+    return matchCat && (!q || hay.includes(q));
+  });
+
+  el.innerHTML = filtered.map(item => `
+    <div class="p-4 rounded-2xl bg-slateDark-950 border border-slate-800 hover:border-sky-500/40 space-y-2.5 transition">
+      <div class="flex items-center justify-between gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 font-extrabold text-[10px]">${item.badge}</span>
+      </div>
+      <h5 class="text-sm font-extrabold text-white">${item.title}</h5>
+      <ul class="space-y-1.5 text-slate-300 list-disc pl-4">
+        ${item.checks.map(c => `<li>${c}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+}
+
+if (typeof openLabProSub === 'function') {
+  const _origOpenLabProSub = openLabProSub;
+  openLabProSub = function(sub) {
+    _origOpenLabProSub(sub);
+    ['compat', 'iphoneguide'].forEach(extra => {
+      const panel = document.getElementById(`labpro-${extra}`);
+      const btn = document.getElementById(`labpro-btn-${extra}`);
+      if (panel) panel.classList.toggle('hidden', sub !== extra);
+      if (btn && sub === extra) {
+        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs transition';
+      }
+    });
+    if (sub === 'compat') renderCompatDisplay();
+    if (sub === 'iphoneguide') renderIphoneGuide();
+  };
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   renderCompatDisplay();
@@ -7932,3 +7970,4 @@ document.addEventListener('DOMContentLoaded', () => {
   </script>
 </body>
 </html>
+  
