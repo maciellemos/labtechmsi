@@ -554,7 +554,7 @@
   <!-- NÍVEL 1: 4 PILARES PRINCIPAIS + TOGGLE DE SETORES -->
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap gap-2">
-      <button type="button" id="pillar-btn-gestao" onclick="openNavPillar('gestao', 'overview')" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs transition">📊 Gestão & Loja</button>
+      <button type="button" id="pillar-btn-gestao" onclick="openNavPillar('gestao', 'aihome')" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-xs transition">📊 Gestão & Loja</button>
       <button type="button" id="pillar-btn-balcao" onclick="openNavPillar('balcao', 'orders')" class="px-4 py-2 rounded-xl bg-slateDark-900 border border-slate-700 text-slate-200 hover:border-amber-500/50 font-bold text-xs transition">🛠️ Balcão & OS</button>
       <button type="button" id="pillar-btn-bancada" onclick="openNavPillar('bancada', 'labpro')" class="px-4 py-2 rounded-xl bg-slateDark-900 border border-slate-700 text-slate-200 hover:border-cyan-500/50 font-bold text-xs transition">🔬 Bancada Técnica</button>
       <button type="button" id="pillar-btn-acervo" onclick="openNavPillar('acervo', 'drive')" class="px-4 py-2 rounded-xl bg-slateDark-900 border border-slate-700 text-slate-200 hover:border-purple-500/50 font-bold text-xs transition">📚 Acervo & IA</button>
@@ -568,6 +568,7 @@
   <div class="p-2.5 rounded-2xl bg-slateDark-950/90 border border-slate-800">
     <!-- PILAR 1: GESTÃO & LOJA -->
     <div id="pillar-group-gestao" class="flex flex-wrap gap-2">
+      <button type="button" id="tab-btn-aihome" onclick="switchBenchTab('aihome')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs transition">🤖 LABTECH AI</button>
       <button type="button" id="tab-btn-overview" onclick="switchBenchTab('overview')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs transition">📊 Visão Geral & BI</button>
       <button type="button" id="tab-btn-finance" onclick="switchBenchTab('finance')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">💰 Caixa & Peças</button>
       <button type="button" id="tab-btn-trade" onclick="switchBenchTab('trade')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🛒 Compras, Vendas & Store</button>
@@ -1072,7 +1073,55 @@
   </div>
 </div>
     <!-- ABA: VISÃO GERAL & BI -->
-    <div id="bench-tab-overview" class="bench-tab-content space-y-6">
+    <div id="bench-tab-aihome" class="bench-tab-content space-y-4" aria-label="Painel inicial LABTECH AI">
+      <section class="glass-card rounded-2xl p-4 sm:p-5 border border-emerald-500/25">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="max-w-2xl">
+            <div class="text-[10px] uppercase tracking-widest text-emerald-300 font-extrabold mb-1">Assistente de operação</div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Bom trabalho. Vamos organizar a LABTECH?</h2>
+            <p class="text-xs text-slate-400 mt-1">Consulte prioridades, peça ajuda no diagnóstico, acompanhe a gestão e organize o próximo passo.</p>
+          </div>
+          <button type="button" onclick="window.labtechAgentOpen && window.labtechAgentOpen()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">🤖 Conversar com LABTECH AI</button>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4" id="labtech-ai-home-kpis">
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3"><div class="text-[10px] text-slate-500">Ordens carregadas</div><div class="text-xl font-black text-white" data-ai-kpi="orders">—</div></div>
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3"><div class="text-[10px] text-slate-500">Precisam de atenção*</div><div class="text-xl font-black text-amber-300" data-ai-kpi="attention">—</div></div>
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3"><div class="text-[10px] text-slate-500">Produtos carregados</div><div class="text-xl font-black text-white" data-ai-kpi="inventory">—</div></div>
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3"><div class="text-[10px] text-slate-500">Registros financeiros</div><div class="text-xl font-black text-white" data-ai-kpi="finance">—</div></div>
+        </div>
+        <p class="text-[10px] text-slate-500 mt-2">*Atenção é uma contagem preliminar por status, não um cálculo de atraso. Os números aparecem somente quando os dados já foram carregados pelo sistema.</p>
+        <div id="labtech-ai-home-note" class="text-xs text-slate-400 mt-3">Aguardando os dados da Bancada serem carregados.</div>
+      </section>
+
+      <section class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <button type="button" onclick="switchBenchTab('orders')" class="glass-card rounded-xl p-4 text-left hover:border-cyan-400/50 transition">
+          <div class="text-cyan-300 text-lg mb-1">📋</div><strong class="text-sm text-white">Ordens de serviço</strong><p class="text-xs text-slate-400 mt-1">Abrir OS, acompanhar status e organizar atendimentos.</p>
+        </button>
+        <button type="button" onclick="switchBenchTab('finance')" class="glass-card rounded-xl p-4 text-left hover:border-emerald-400/50 transition">
+          <div class="text-emerald-300 text-lg mb-1">💰</div><strong class="text-sm text-white">Financeiro</strong><p class="text-xs text-slate-400 mt-1">Consultar caixa, contas, custos e indicadores.</p>
+        </button>
+        <button type="button" onclick="switchBenchTab('labpro')" class="glass-card rounded-xl p-4 text-left hover:border-purple-400/50 transition">
+          <div class="text-purple-300 text-lg mb-1">🔬</div><strong class="text-sm text-white">Bancada técnica</strong><p class="text-xs text-slate-400 mt-1">Acessar ferramentas e o Bot de Manutenção.</p>
+        </button>
+        <button type="button" onclick="switchBenchTab('brain')" class="glass-card rounded-xl p-4 text-left hover:border-purple-400/50 transition">
+          <div class="text-purple-300 text-lg mb-1">🧠</div><strong class="text-sm text-white">Cérebro Técnico</strong><p class="text-xs text-slate-400 mt-1">Acessar a área de conhecimento técnico.</p>
+        </button>
+        <button type="button" onclick="switchBenchTab('catalog')" class="glass-card rounded-xl p-4 text-left hover:border-amber-400/50 transition">
+          <div class="text-amber-300 text-lg mb-1">📦</div><strong class="text-sm text-white">Estoque e catálogo</strong><p class="text-xs text-slate-400 mt-1">Consultar produtos e materiais cadastrados.</p>
+        </button>
+        <button type="button" onclick="switchBenchTab('overview')" class="glass-card rounded-xl p-4 text-left hover:border-cyan-400/50 transition">
+          <div class="text-cyan-300 text-lg mb-1">📊</div><strong class="text-sm text-white">Indicadores completos</strong><p class="text-xs text-slate-400 mt-1">Abrir o painel tradicional de gestão e BI.</p>
+        </button>
+      </section>
+      <section class="glass-card rounded-xl p-4 border border-purple-500/20">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><strong class="text-sm text-purple-300">Treinamento de bancada</strong><p class="text-xs text-slate-400 mt-1">Escolha entre orientação guiada, um teste por vez, ou roteiro completo.</p></div>
+          <button type="button" onclick="window.labtechAgentOpen && window.labtechAgentOpen()" class="px-3 py-2 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-200 text-xs font-bold">Iniciar treinamento</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="bench-tab-overview" class="bench-tab-content hidden space-y-6">
       <div id="bench-kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-4"></div>
       <div class="grid lg:grid-cols-12 gap-6">
         <div class="lg:col-span-8 glass-card rounded-2xl p-6 flex flex-col justify-between">
@@ -3036,7 +3085,7 @@ let currentBannerIdx = 0;
       alert('Chave PIX atualizada com sucesso!');
     }
 
-    const ALL_BENCH_TABS = ['overview', 'orders', 'trade', 'knowledge', 'techlab', 'finance', 'catalog', 'returns', 'drive', 'courses', 'ailab', 'brain', 'checklists', 'investments', 'suppliers', 'labpro'];
+    const ALL_BENCH_TABS = ['aihome', 'overview', 'orders', 'trade', 'knowledge', 'techlab', 'finance', 'catalog', 'returns', 'drive', 'courses', 'ailab', 'brain', 'checklists', 'investments', 'suppliers', 'labpro'];
     function switchBenchTab(tab) {
       ALL_BENCH_TABS.forEach(t => {
         const panel = document.getElementById(`bench-tab-${t}`);
@@ -3049,6 +3098,7 @@ let currentBannerIdx = 0;
         }
       });
 
+      if (tab === 'aihome' && typeof window.labtechRenderHome === 'function') window.labtechRenderHome();
       if (tab === 'returns' || tab === 'drive') loadReturnsAndDrive();
       if (tab === 'courses') { loadReturnsAndDrive().then(renderCoursesList); }
       if (tab === 'ailab') { populateReceiptOSSelect(); renderYouTubeLibrary(); }
@@ -3130,6 +3180,12 @@ let currentBannerIdx = 0;
       cachedTrades = tradeRes.data || [];
       cachedUnlocks = ulRes.data || [];
       cachedProtectors = [...(spRes.data || []), ...DEFAULT_PROTECTORS];
+      window.__LABTECH_AI_HOME_DATA__ = {
+        orders: cachedOrders.slice(),
+        inventory: cachedInventory.slice(),
+        finance: cachedFinance.slice()
+      };
+      if (typeof window.labtechRenderHome === 'function') window.labtechRenderHome();
       await loadPixSettings();
       await loadPublicStore();
 
@@ -7034,7 +7090,7 @@ function openExternalTechSearch(site) {
             <label class="block text-xs font-bold text-slate-300" for="lab-maint-notes">Anotações e medições da bancada</label>
             <textarea id="lab-maint-notes" rows="4" placeholder="Ex.: consumo na fonte, tensão medida, comportamento, testes realizados..." class="w-full px-3 py-2 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-xs"></textarea>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="labMaintBotPrepareAnalysis()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">🤖 Preparar análise na IA</button>
+              <button type="button" onclick="labMaintBotPrepareAnalysis()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">🤖 Analisar OS com IA</button>
               <button type="button" onclick="labMaintBotClear()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">Limpar</button>
             </div>
             <p class="text-[11px] text-amber-300">Segurança: o Bot apenas prepara a análise. Não altera OS, orçamento, estoque ou status e não grava soluções automaticamente.</p>
@@ -7163,13 +7219,28 @@ function openExternalTechSearch(site) {
         `Status atual: ${os.status || 'Não informado'}`,
         `Medições e testes informados pelo técnico: ${notes || 'Ainda não informados'}`,
         '',
-        'Organize uma sequência segura de diagnóstico, indique medições a confirmar e hipóteses sem afirmar defeito sem evidência. Peça dados que estiverem faltando. Não recomende jumper sem conferência do esquema/boardview do modelo. Não altere a OS, orçamento, estoque ou status.'
+        'Atue como assistente técnico da bancada LABTECH. Responda em português do Brasil e organize: (1) resumo do caso; (2) hipóteses em ordem de prioridade, identificadas como hipóteses; (3) testes seguros em sequência, com pontos de medição e valores de referência apenas quando forem confiáveis para o modelo; (4) o que registrar como resultado; (5) quais informações ainda faltam. Não invente pinagens, tensões, componentes ou defeitos. Não recomende jumper/retrabalho sem confirmação no esquema/boardview exato. Diferencie fatos, hipóteses e testes ainda não realizados. Não altere a OS, orçamento, estoque ou status.'
       ].join('\n');
       const aiInput = document.getElementById('lab-ai-input');
       if (!aiInput) return alert('A área Especialista IA ainda não foi carregada. Abra a aba novamente e tente outra vez.');
       aiInput.value = prompt;
       openLabProSub('ai');
       aiInput.focus();
+
+      // Envia a análise automaticamente para o Especialista IA.
+      // A função labAiSend valida a chave e apresenta erros de API sem alterar a OS.
+      const sendBtn = document.getElementById('lab-ai-send-btn');
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Preparando análise...';
+        setTimeout(() => {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Enviar ➤';
+          labAiSend();
+        }, 120);
+      } else {
+        alert('A tela do Especialista IA foi aberta, mas o botão de envio não foi encontrado. Abra Especialista IA e tente novamente.');
+      }
     }
 
     function labMaintBotClear() {
@@ -8015,7 +8086,220 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCompatDisplay();
   renderIphoneGuide();
 });
-  </script>
+  
+// ================= LABTECH AI AGENTE INTELIGENTE — FASE 1 =================
+(function () {
+  const AGENT_FUNCTION = 'labtech-ai-agent';
+  let agentBusy = false;
+  let agentSessionId = null;
+
+  function agentEscape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function agentClient() {
+    return (typeof supabaseClient !== 'undefined') ? supabaseClient : null;
+  }
+
+  function agentIsAuthenticated() {
+    return !!(agentClient() && typeof currentUser !== 'undefined' && currentUser);
+  }
+
+  function agentSetStatus(text, isError = false) {
+    const status = document.getElementById('labtech-agent-status');
+    if (!status) return;
+    status.textContent = text;
+    status.className = isError ? 'text-[11px] text-rose-300' : 'text-[11px] text-emerald-300';
+  }
+
+  function agentAppend(role, content) {
+    const list = document.getElementById('labtech-agent-messages');
+    if (!list) return;
+    const user = role === 'user';
+    const item = document.createElement('div');
+    item.className = `rounded-xl border p-3 ${user ? 'ml-8 bg-cyan-500/10 border-cyan-500/25' : 'mr-8 bg-purple-500/10 border-purple-500/25'}`;
+    const heading = document.createElement('strong');
+    heading.className = `block mb-1 ${user ? 'text-cyan-300' : 'text-purple-300'}`;
+    heading.textContent = user ? 'Você' : 'LABTECH AI';
+    const body = document.createElement('div');
+    body.className = 'whitespace-pre-wrap break-words text-slate-200 leading-relaxed';
+    body.textContent = String(content ?? '');
+    item.append(heading, body);
+    list.appendChild(item);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function agentSetOpen(open) {
+    const panel = document.getElementById('labtech-agent-panel');
+    if (!panel) return;
+    panel.classList.toggle('hidden', !open);
+    if (open) document.getElementById('labtech-agent-input')?.focus();
+  }
+
+  async function agentSend() {
+    const input = document.getElementById('labtech-agent-input');
+    const send = document.getElementById('labtech-agent-send');
+    const message = (input?.value || '').trim();
+    if (!message || agentBusy) return;
+    if (!agentClient()?.functions?.invoke) {
+      agentSetStatus('Cliente Supabase não está disponível. Recarregue a página após entrar na Bancada.', true);
+      return;
+    }
+    agentBusy = true;
+    if (send) { send.disabled = true; send.textContent = 'Analisando...'; }
+    input.value = '';
+    agentAppend('user', message);
+    agentSetStatus('Consultando o agente seguro...');
+    try {
+      const { data, error } = await agentClient().functions.invoke(AGENT_FUNCTION, {
+        body: {
+          message,
+          session_id: agentSessionId,
+          training_mode: document.getElementById('labtech-agent-training-mode')?.value || 'guided_complete'
+        }
+      });
+      if (error) {
+        let detail = error.message || 'Falha ao chamar a função.';
+        try {
+          const ctx = error.context;
+          if (ctx && typeof ctx.json === 'function') {
+            const body = await ctx.json();
+            detail = body?.error || body?.message || detail;
+          }
+        } catch (_) {}
+        throw new Error(detail + ' Verifique se a Edge Function labtech-ai-agent foi publicada e configurada.');
+      }
+      if (!data?.reply) throw new Error(data?.error || 'O agente retornou uma resposta vazia.');
+      if (data.session_id) agentSessionId = data.session_id;
+      agentAppend('assistant', data.reply);
+      agentSetStatus('Resposta recebida. Nenhuma ação operacional foi executada.');
+    } catch (err) {
+      agentAppend('assistant', 'Não consegui concluir a consulta: ' + (err?.message || err));
+      agentSetStatus('Agente ainda não conectado ou ocorreu um erro.', true);
+    } finally {
+      agentBusy = false;
+      if (send) { send.disabled = false; send.textContent = 'Enviar'; }
+      input?.focus();
+    }
+  }
+
+  function agentMount() {
+    if (document.getElementById('labtech-agent-launcher')) return;
+    const launcher = document.createElement('button');
+    launcher.id = 'labtech-agent-launcher';
+    launcher.type = 'button';
+    launcher.className = 'hidden fixed bottom-5 right-5 z-[90] rounded-full px-4 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold shadow-2xl border border-emerald-300/40 text-sm';
+    launcher.textContent = '🤖 LABTECH AI';
+    launcher.setAttribute('aria-label', 'Abrir agente LABTECH AI');
+    launcher.addEventListener('click', () => agentSetOpen(!!document.getElementById('labtech-agent-panel')?.classList.contains('hidden')));
+
+    const panel = document.createElement('section');
+    panel.id = 'labtech-agent-panel';
+    panel.className = 'hidden fixed z-[95] bottom-20 right-4 w-[min(440px,calc(100vw-2rem))] h-[min(680px,calc(100vh-7rem))] bg-slate-950 border border-emerald-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col';
+    panel.innerHTML = `
+      <header class="flex items-center justify-between gap-3 p-3 border-b border-slate-800 bg-slate-900">
+        <div><strong class="text-emerald-300 text-sm">🤖 LABTECH AI</strong><p class="text-[10px] text-slate-400">Agente inteligente da operação</p></div>
+        <button id="labtech-agent-close" type="button" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs">Fechar</button>
+      </header>
+      <div id="labtech-agent-messages" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+        <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-slate-200">
+          <strong class="block text-emerald-300 mb-1">Bem-vindo à LABTECH AI</strong>
+          Posso ajudar a estudar diagnóstico de CPU e placas, em modo guiado ou com roteiro completo. A integração com OS, lembretes e financeiro será ativada por etapas, após validar os campos do banco.
+        </div>
+      </div>
+      <div class="border-t border-slate-800 p-3 space-y-2 bg-slate-900">
+        <div class="flex items-center justify-between gap-2"><span id="labtech-agent-status" class="text-[11px] text-amber-300">Aguardando conexão do backend.</span><span class="text-[10px] text-slate-500">LABTECH AI · Treinamento</span></div>
+        <label for="labtech-agent-training-mode" class="block text-[11px] font-bold text-slate-300">Modo de treinamento de bancada</label>
+        <select id="labtech-agent-training-mode" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-2 text-xs text-white">
+          <option value="guided">Guiado — um teste por vez, aguarda meu resultado</option>
+          <option value="complete">Roteiro completo — todas as etapas explicadas</option>
+          <option value="guided_complete" selected>Ambos — escolha conforme o pedido</option>
+        </select>
+        <div class="rounded-lg bg-amber-500/10 border border-amber-500/20 p-2 text-[10px] text-amber-200">Lembretes desejados: resumo diário + alertas de urgência. A automação real depende da integração de OS e agendamento, que será ativada após conferir os campos e datas do banco.</div>
+        <textarea id="labtech-agent-input" rows="2" class="w-full resize-y rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs text-white outline-none focus:border-emerald-500" placeholder="Ex.: Quero treinar diagnóstico de CPU em uma placa que não inicializa..."></textarea>
+        <div class="flex justify-end"><button id="labtech-agent-send" type="button" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Enviar</button></div>
+      </div>`;
+    document.body.append(launcher, panel);
+    document.getElementById('labtech-agent-close')?.addEventListener('click', () => agentSetOpen(false));
+    document.getElementById('labtech-agent-send')?.addEventListener('click', agentSend);
+    document.getElementById('labtech-agent-input')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); agentSend(); }
+    });
+
+    // Entrada também pelo painel Acervo & IA, sem substituir abas existentes.
+    const host = document.getElementById('bench-tab-labpro');
+    if (host && !document.getElementById('labtech-agent-inline-entry')) {
+      const entry = document.createElement('div');
+      entry.id = 'labtech-agent-inline-entry';
+      entry.className = 'glass-card rounded-2xl p-4 border border-emerald-500/25 mt-4';
+      entry.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3"><div><strong class="text-emerald-300">🤖 LABTECH AI — Agente Inteligente</strong><p class="text-xs text-slate-400 mt-1">Acesse o assistente de operação sem sair da Bancada Técnica.</p></div><button type="button" id="labtech-agent-open-inline" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Abrir agente</button></div>`;
+      host.appendChild(entry);
+      document.getElementById('labtech-agent-open-inline')?.addEventListener('click', () => agentSetOpen(true));
+    }
+  }
+
+  function agentRefreshAuth() {
+    const launcher = document.getElementById('labtech-agent-launcher');
+    if (!launcher) return;
+    const visible = agentIsAuthenticated();
+    launcher.classList.toggle('hidden', !visible);
+    if (!visible) agentSetOpen(false);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    agentMount();
+    agentRefreshAuth();
+    if (agentClient()?.auth?.onAuthStateChange) {
+      agentClient().auth.onAuthStateChange((_event, session) => {
+        if (typeof currentUser !== 'undefined') currentUser = session?.user || null;
+        agentRefreshAuth();
+      });
+    }
+    agentClient()?.auth?.getSession?.().then(({ data }) => {
+      if (typeof currentUser !== 'undefined') currentUser = data?.session?.user || currentUser || null;
+      agentRefreshAuth();
+    }).catch(() => {});
+  });
+
+  window.labtechRenderHome = function () {
+    const root = document.getElementById('labtech-ai-home-kpis');
+    const note = document.getElementById('labtech-ai-home-note');
+    if (!root) return;
+    const readCache = (name) => {
+      try { return (typeof window[name] !== 'undefined' && Array.isArray(window[name])) ? window[name] : null; }
+      catch (_) { return null; }
+    };
+    // Lexical caches in the existing script are exposed through a read-only snapshot below.
+    const snapshot = window.__LABTECH_AI_HOME_DATA__ || null;
+    const orders = snapshot?.orders;
+    const inventory = snapshot?.inventory;
+    const finance = snapshot?.finance;
+    const set = (key, value) => {
+      const el = root.querySelector(`[data-ai-kpi="${key}"]`);
+      if (el) el.textContent = value == null ? '—' : String(value);
+    };
+    if (!snapshot) {
+      set('orders', null); set('attention', null); set('inventory', null); set('finance', null);
+      if (note) note.textContent = 'Os dados serão exibidos depois que a Bancada carregar as informações. Nenhuma consulta adicional foi executada por este painel.';
+      return;
+    }
+    const terminal = new Set(['entregue', 'concluído', 'concluido', 'cancelado']);
+    const needsAttention = (orders || []).filter(o => !terminal.has(String(o.status || '').trim().toLowerCase())).length;
+    set('orders', orders?.length ?? 0);
+    set('attention', needsAttention);
+    set('inventory', inventory?.length ?? 0);
+    set('finance', finance?.length ?? 0);
+    if (note) note.textContent = 'Indicadores baseados nos dados já carregados na sessão. “Precisam de atenção” exclui apenas status finais comuns; confirme cada OS antes de agir.';
+  };
+
+  // Exposição controlada para os botões da interface.
+  window.labtechAgentOpen = () => agentSetOpen(true);
+  window.labtechAgentSend = agentSend;
+})();
+
+</script>
 </body>
 </html>
   
