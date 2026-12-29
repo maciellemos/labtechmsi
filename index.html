@@ -1,3 +1,4 @@
+<!-- LABTECH_MSI V3.0 MERGE — TESTE LOCAL; base oficial index (24); produção não alterada -->
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark scroll-smooth">
 <head>
@@ -671,6 +672,7 @@
     <!-- PILAR 3: BANCADA TÉCNICA -->
     <div id="pillar-group-bancada" class="hidden flex flex-wrap gap-2">
       <button type="button" id="tab-btn-labpro" onclick="switchBenchTab('labpro')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/50 text-cyan-300 font-extrabold text-xs transition">🔬 Lab PRO (Boardview • PanicFull • ADB)</button>
+      <button type="button" id="tab-btn-techscan" onclick="switchBenchTab('techscan')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🧪 LABTECH TECH • Scan & Diagnóstico</button>
       <button type="button" id="tab-btn-knowledge" onclick="switchBenchTab('knowledge')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🧠 Base de Defeitos</button>
       <button type="button" id="tab-btn-techlab" onclick="switchBenchTab('techlab')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🔓 Desbloqueios, Películas & Benchmark</button>
     </div>
@@ -1478,6 +1480,39 @@
     </div>
 
     <!-- ABA: BASE DE DEFEITOS -->
+    <div id="bench-tab-techscan" class="bench-tab-content hidden space-y-5">
+  <div class="glass-card rounded-2xl p-5 border border-cyan-500/30 bg-gradient-to-br from-slate-950 to-slate-900">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div><span class="text-cyan-300 text-xs font-extrabold uppercase tracking-wider">Central técnica LABTECH</span><h2 class="text-2xl font-black text-white mt-1">LABTECH TECH</h2><p class="text-sm text-slate-400 mt-1">Scanner, diagnóstico e ferramentas da bancada em um só lugar.</p></div>
+      <span class="px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 text-xs font-bold">Módulo experimental</span>
+    </div>
+  </div>
+  <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+    <button type="button" onclick="labtechTechOpen('scan')" class="text-left glass-card rounded-xl p-4 border border-cyan-500/30 hover:border-cyan-400"><div class="text-2xl">📷</div><b class="block text-white mt-2">LABTECH SCAN</b><span class="text-xs text-slate-400">QR Code e código de barras pela câmera.</span></button>
+    <button type="button" onclick="openLabProSub('adb');switchBenchTab('labpro')" class="text-left glass-card rounded-xl p-4 border border-emerald-500/30 hover:border-emerald-400"><div class="text-2xl">🤖</div><b class="block text-white mt-2">Android / ADB</b><span class="text-xs text-slate-400">Abrir ferramentas Android já existentes.</span></button>
+    <button type="button" onclick="openLabProSub('panicfull');switchBenchTab('labpro')" class="text-left glass-card rounded-xl p-4 border border-rose-500/30 hover:border-rose-400"><div class="text-2xl">🍎</div><b class="block text-white mt-2">iPhone / Panic Full</b><span class="text-xs text-slate-400">Análise de registros e diagnóstico existente.</span></button>
+    <button type="button" onclick="openLabProSub('boardview');switchBenchTab('labpro')" class="text-left glass-card rounded-xl p-4 border border-amber-500/30 hover:border-amber-400"><div class="text-2xl">🗺️</div><b class="block text-white mt-2">Boardview</b><span class="text-xs text-slate-400">Mapeamento visual de placas e componentes.</span></button>
+    <button type="button" onclick="openLabProSub('malhas');switchBenchTab('labpro')" class="text-left glass-card rounded-xl p-4 border border-purple-500/30 hover:border-purple-400"><div class="text-2xl">🔌</div><b class="block text-white mt-2">Malhas e compatibilidade</b><span class="text-xs text-slate-400">Abrir ferramentas de engenharia existentes.</span></button>
+    <button type="button" onclick="labtechTechOpen('uart')" class="text-left glass-card rounded-xl p-4 border border-sky-500/30 hover:border-sky-400"><div class="text-2xl">📟</div><b class="block text-white mt-2">Console UART</b><span class="text-xs text-slate-400">Terminal serial experimental via USB compatível.</span></button>
+  </div>
+  <div id="labtech-tech-scan" class="glass-card rounded-2xl p-4 border border-cyan-500/25 space-y-3">
+    <div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="text-lg font-extrabold text-white">📷 LABTECH SCAN</h3><p class="text-xs text-slate-400">A câmera é ativada somente quando você clicar em iniciar. Requer HTTPS ou localhost e permissão do navegador.</p></div><span id="labtech-scan-support" class="text-xs text-slate-400">Verificando suporte…</span></div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="space-y-2"><video id="labtech-scan-video" class="w-full max-h-72 bg-black rounded-xl border border-slate-700" playsinline muted></video><div class="flex flex-wrap gap-2"><button type="button" onclick="labtechScanStart()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 text-xs font-extrabold">Iniciar câmera</button><button type="button" onclick="labtechScanStop()" class="px-4 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold">Parar</button></div></div>
+      <div class="space-y-2"><label class="block text-xs text-slate-300 font-bold">Resultado da leitura</label><textarea id="labtech-scan-result" rows="4" readonly placeholder="O código lido aparecerá aqui…" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm"></textarea><div class="flex flex-wrap gap-2"><button type="button" onclick="labtechScanCopy()" class="px-3 py-2 rounded-lg bg-slate-700 text-white text-xs">Copiar resultado</button><button type="button" onclick="labtechScanUseAsOS()" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 text-xs">Usar como código de OS</button></div><p id="labtech-scan-status" class="text-xs text-slate-400" aria-live="polite">Pronto para iniciar.</p></div>
+    </div>
+    <p class="text-[11px] text-slate-500">Compatibilidade depende do navegador. Se BarcodeDetector não estiver disponível, use um leitor USB que funcione como teclado ou digite o código manualmente. Nenhum código é enviado automaticamente ao Supabase.</p>
+  </div>
+  <div id="labtech-tech-uart" class="glass-card rounded-2xl p-4 border border-sky-500/25 space-y-3">
+    <div><h3 class="text-lg font-extrabold text-white">📟 Console UART (experimental)</h3><p class="text-xs text-slate-400">Conexão serial local. Não envia comandos automaticamente ao aparelho.</p></div>
+    <div class="flex flex-wrap gap-2 items-center"><label class="text-xs text-slate-300">Velocidade <select id="labtech-uart-baud" class="ml-1 px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"><option>9600</option><option>57600</option><option selected>115200</option><option>230400</option><option>921600</option></select></label><button type="button" onclick="labtechUartConnect()" class="px-3 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold">Conectar porta</button><button type="button" onclick="labtechUartDisconnect()" class="px-3 py-2 rounded-lg bg-slate-700 text-white text-xs">Desconectar</button></div>
+    <pre id="labtech-uart-output" class="min-h-36 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-black p-3 text-xs text-emerald-300">Aguardando conexão serial…</pre>
+    <div class="flex gap-2"><input id="labtech-uart-input" class="min-w-0 flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" placeholder="Digite somente um comando técnico que você conhece"/><button type="button" onclick="labtechUartSend()" class="px-4 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold">Enviar</button></div>
+    <p class="text-[11px] text-amber-300">Atenção: use adaptador UART apropriado, níveis lógicos corretos (normalmente 1,8 V ou 3,3 V conforme a placa) e conexão GND/TX/RX conferida. Não conecte diretamente RS-232 de ±12 V ao aparelho.</p>
+  </div>
+</div>
+
+
     <div id="bench-tab-knowledge" class="bench-tab-content hidden space-y-6">
       <div class="glass-card rounded-2xl p-6 border border-cyan-500/20">
         <div class="mb-4">
@@ -3098,6 +3133,102 @@ let currentBannerIdx = 0;
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
+    // ==================== LABTECH TECH: SCANNER E UART ====================
+    let labtechScanStream = null;
+    let labtechScanActive = false;
+    let labtechSerialPort = null;
+    let labtechSerialReader = null;
+    let labtechSerialWriter = null;
+
+    function labtechTechOpen(which) {
+      document.getElementById('labtech-tech-scan')?.classList.toggle('hidden', which !== 'scan');
+      document.getElementById('labtech-tech-uart')?.classList.toggle('hidden', which !== 'uart');
+      if (which === 'scan') document.getElementById('labtech-tech-scan')?.scrollIntoView({behavior:'smooth',block:'start'});
+      if (which === 'uart') document.getElementById('labtech-tech-uart')?.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+
+    async function labtechScanStart() {
+      const status = document.getElementById('labtech-scan-status');
+      const video = document.getElementById('labtech-scan-video');
+      if (!navigator.mediaDevices?.getUserMedia) { status.textContent = 'Câmera indisponível. Use HTTPS/localhost e um navegador compatível.'; return; }
+      if (!('BarcodeDetector' in window)) { status.textContent = 'Este navegador não oferece BarcodeDetector. Use leitor USB como teclado ou digite o código.'; return; }
+      try {
+        const detector = new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e','itf','codabar','data_matrix','pdf417']});
+        labtechScanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+        video.srcObject = labtechScanStream;
+        await video.play();
+        labtechScanActive = true;
+        status.textContent = 'Câmera ativa. Aponte para um QR Code ou código de barras.';
+        document.getElementById('labtech-scan-support').textContent = 'Leitor disponível';
+        const scanLoop = async () => {
+          if (!labtechScanActive || !video.videoWidth) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length) {
+              const code = codes[0];
+              document.getElementById('labtech-scan-result').value = code.rawValue || '';
+              status.textContent = `Leitura concluída: ${code.format || 'código'}. Confira o conteúdo antes de utilizar.`;
+              labtechScanStop();
+              return;
+            }
+          } catch (e) { status.textContent = 'Não foi possível interpretar a imagem. Ajuste o foco e tente novamente.'; }
+          if (labtechScanActive) requestAnimationFrame(scanLoop);
+        };
+        requestAnimationFrame(scanLoop);
+      } catch (e) { status.textContent = `Não foi possível iniciar a câmera: ${e.message || e}`; labtechScanStop(); }
+    }
+    function labtechScanStop() {
+      labtechScanActive = false;
+      if (labtechScanStream) labtechScanStream.getTracks().forEach(t=>t.stop());
+      labtechScanStream = null;
+      const video = document.getElementById('labtech-scan-video');
+      if (video) { video.pause(); video.srcObject = null; }
+    }
+    async function labtechScanCopy() {
+      const value = document.getElementById('labtech-scan-result')?.value || '';
+      if (!value) return;
+      try { await navigator.clipboard.writeText(value); document.getElementById('labtech-scan-status').textContent = 'Resultado copiado.'; }
+      catch { document.getElementById('labtech-scan-status').textContent = 'Não foi possível copiar automaticamente; selecione o texto.'; }
+    }
+    function labtechScanUseAsOS() {
+      const value = document.getElementById('labtech-scan-result')?.value.trim() || '';
+      if (!value) return;
+      const os = document.getElementById('customer-os-search');
+      if (os) { os.value = value; os.scrollIntoView({behavior:'smooth',block:'center'}); }
+      else { document.getElementById('labtech-scan-status').textContent = 'Campo de consulta de OS não encontrado.'; }
+    }
+
+    async function labtechUartConnect() {
+      const output = document.getElementById('labtech-uart-output');
+      if (!('serial' in navigator)) { output.textContent = 'Web Serial não suportada neste navegador. Use Chrome ou Edge atualizado em HTTPS/localhost.'; return; }
+      try {
+        labtechSerialPort = await navigator.serial.requestPort();
+        await labtechSerialPort.open({baudRate:Number(document.getElementById('labtech-uart-baud').value)});
+        const decoder = new TextDecoderStream();
+        labtechSerialPort.readable.pipeTo(decoder.writable).catch(()=>{});
+        labtechSerialReader = decoder.readable.getReader();
+        labtechSerialWriter = labtechSerialPort.writable.getWriter();
+        output.textContent = 'Conectado. Aguardando dados da UART…\n';
+        (async()=>{ try { while (labtechSerialPort && labtechSerialReader) { const {value,done}=await labtechSerialReader.read(); if(done) break; if(value) { output.textContent += value; output.scrollTop=output.scrollHeight; } } } catch(e) { if(labtechSerialPort) output.textContent += `\nLeitura encerrada: ${e.message}`; } })();
+      } catch(e) { output.textContent = `Conexão não realizada: ${e.message || e}`; }
+    }
+    async function labtechUartSend() {
+      const output = document.getElementById('labtech-uart-output');
+      const value = document.getElementById('labtech-uart-input').value;
+      if (!labtechSerialWriter) { output.textContent += '\nSem conexão serial.'; return; }
+      if (!value) return;
+      try { await labtechSerialWriter.write(new TextEncoder().encode(value+'\r\n')); output.textContent += `\n> ${value}\n`; document.getElementById('labtech-uart-input').value=''; }
+      catch(e) { output.textContent += `\nFalha no envio: ${e.message || e}`; }
+    }
+    async function labtechUartDisconnect() {
+      try { if(labtechSerialReader) { await labtechSerialReader.cancel(); labtechSerialReader.releaseLock(); } } catch {}
+      try { if(labtechSerialWriter) { await labtechSerialWriter.close(); } } catch {}
+      try { if(labtechSerialPort) await labtechSerialPort.close(); } catch {}
+      labtechSerialReader=null; labtechSerialWriter=null; labtechSerialPort=null;
+      const output=document.getElementById('labtech-uart-output'); if(output) output.textContent += '\nDesconectado.';
+    }
+    window.addEventListener('beforeunload', ()=>{ labtechScanStop(); labtechUartDisconnect(); });
+
     // ==================== AUTENTICAÇÃO & NAVEGAÇÃO BANCADA ====================
     function switchAppMode(mode) {
       const clientView = document.getElementById('client-app-view');
@@ -3168,7 +3299,7 @@ let currentBannerIdx = 0;
       alert('Chave PIX atualizada com sucesso!');
     }
 
-    const ALL_BENCH_TABS = ['aihome', 'overview', 'orders', 'trade', 'knowledge', 'techlab', 'finance', 'catalog', 'returns', 'drive', 'courses', 'ailab', 'brain', 'checklists', 'investments', 'suppliers', 'labpro'];
+    const ALL_BENCH_TABS = ['aihome', 'overview', 'orders', 'trade', 'knowledge', 'techlab', 'finance', 'catalog', 'returns', 'drive', 'courses', 'ailab', 'brain', 'checklists', 'investments', 'suppliers', 'labpro', 'techscan'];
     function switchBenchTab(tab) {
       ALL_BENCH_TABS.forEach(t => {
         const panel = document.getElementById(`bench-tab-${t}`);
@@ -3202,10 +3333,10 @@ let currentBannerIdx = 0;
     function selectSector(sector) {
       const sectorTabs = {
         all: null,
-        celular: ['orders', 'techlab', 'knowledge', 'checklists', 'suppliers'],
+        celular: ['orders', 'techlab', 'techscan', 'knowledge', 'checklists', 'suppliers'],
         informatica: ['orders', 'knowledge', 'checklists', 'drive', 'courses'],
-        software: ['techlab', 'ailab', 'courses', 'drive'],
-        reparos: ['checklists', 'orders', 'knowledge', 'returns'],
+        software: ['techlab', 'techscan', 'ailab', 'courses', 'drive'],
+        reparos: ['checklists', 'orders', 'techscan', 'knowledge', 'returns'],
         gestao: ['aihome', 'overview', 'trade', 'finance', 'catalog', 'investments', 'suppliers']
       };
 
