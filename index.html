@@ -8395,6 +8395,30 @@ document.addEventListener('DOMContentLoaded', () => {
   let agentBusy = false;
   // Histórico mantido apenas durante a sessão atual desta página.
   let agentHistory = [];
+  const AGENT_STYLE_KEY = 'labtech_ai_behavior_mode';
+  const AGENT_STYLES = {
+    profissional: 'Atue como gerente e técnico experiente. Seja profissional, organizado e equilibrado entre gestão da loja, manutenção e informática.',
+    parceiro: 'Atue como parceiro de trabalho. Converse naturalmente, ajude a pensar nas decisões, compare alternativas e mantenha responsabilidade profissional.',
+    especialista: 'Atue como especialista técnico. Seja objetivo, detalhista e criterioso; organize análises, testes e conclusões, distinguindo fatos de hipóteses.'
+  };
+
+  function agentGetStyle() {
+    const select = document.getElementById('labtech-agent-behavior-mode');
+    const saved = (() => { try { return localStorage.getItem(AGENT_STYLE_KEY); } catch (_) { return null; } })();
+    const value = select?.value || saved || 'profissional';
+    return Object.prototype.hasOwnProperty.call(AGENT_STYLES, value) ? value : 'profissional';
+  }
+
+  function agentSaveStyle(value) {
+    const safeValue = Object.prototype.hasOwnProperty.call(AGENT_STYLES, value) ? value : 'profissional';
+    try { localStorage.setItem(AGENT_STYLE_KEY, safeValue); } catch (_) {}
+    const description = document.getElementById('labtech-agent-behavior-description');
+    if (description) description.textContent = ({
+      profissional: 'Gerente e técnico experiente: gestão, organização e orientação profissional.',
+      parceiro: 'Conversa natural, ajuda a avaliar alternativas e apoia suas decisões.',
+      especialista: 'Análise objetiva, técnica e detalhada, com testes organizados.'
+    })[safeValue];
+  }
 
   function agentEscape(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -8453,6 +8477,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const selectedMode = document.getElementById('labtech-agent-training-mode')?.value || 'guided_complete';
     const mode = selectedMode === 'guided_complete' ? 'both' : selectedMode;
+    const behaviorMode = agentGetStyle();
     agentBusy = true;
     if (send) { send.disabled = true; send.textContent = 'Analisando...'; }
     input.value = '';
@@ -8464,6 +8489,8 @@ document.addEventListener('DOMContentLoaded', () => {
         body: {
           message,
           mode,
+          behavior_mode: behaviorMode,
+          behavior_instruction: AGENT_STYLES[behaviorMode],
           history: agentHistory.slice(-10)
         }
       });
@@ -8538,6 +8565,12 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="flex justify-end"><button id="labtech-agent-send" type="button" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Enviar</button></div>
       </div>`;
     document.body.append(launcher, panel);
+    const behaviorSelect = document.getElementById('labtech-agent-behavior-mode');
+    let savedBehavior = 'profissional';
+    try { savedBehavior = localStorage.getItem(AGENT_STYLE_KEY) || 'profissional'; } catch (_) {}
+    behaviorSelect.value = Object.prototype.hasOwnProperty.call(AGENT_STYLES, savedBehavior) ? savedBehavior : 'profissional';
+    agentSaveStyle(behaviorSelect.value);
+    behaviorSelect.addEventListener('change', () => agentSaveStyle(behaviorSelect.value));
     document.getElementById('labtech-agent-close')?.addEventListener('click', () => agentSetOpen(false));
     document.getElementById('labtech-agent-send')?.addEventListener('click', agentSend);
     document.getElementById('labtech-agent-input')?.addEventListener('keydown', e => {
