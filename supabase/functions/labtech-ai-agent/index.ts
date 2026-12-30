@@ -1,12 +1,21 @@
-// LABTECH AI — Edge Function com integração à Base de Defeitos
-// Deploy: supabase/functions/labtech-ai-agent/index.ts
-// Variáveis necessárias no Supabase:
+// LABTECH AI — Edge Function Multi-IA
+// Caminho: supabase/functions/labtech-ai-agent/index.ts
+//
+// Secrets necessários no Supabase:
+//   GEMINI_API_KEY
 //   OPENAI_API_KEY
-//   OPENAI_MODEL (opcional; padrão: gpt-4.1-mini)
-// A função usa o JWT do usuário e a chave anon/public do projeto.
-// Não usa nem expõe a service_role key.
+//   DEEPSEEK_API_KEY
+//
+// Variáveis opcionais:
+//   OPENAI_MODEL (padrão: gpt-4.1-mini)
+//   GEMINI_MODEL (padrão: gemini-2.5-flash)
+//   DEEPSEEK_MODEL (padrão: deepseek-chat)
+//
+// A interface atual pode continuar enviando training_mode e espera data.reply.
+// A seleção do provedor é recebida em body.provider (openai|gemini|deepseek).
+// Se provider não for enviado, o padrão é Gemini para preservar o comportamento atual.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,137 +24,208 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
+const SYSTEM_PROMPT = `
+Você é o LABTECH AI, assistente técnico e gerente virtual da LABTECH.
+Responda sempre em português brasileiro, com linguagem simples, didática e organizada.
+
+TREINAMENTO DE BANCADA
+- Ensine diagnóstico de placas e circuitos eletrônicos.
+- Oriente passo a passo e explique o motivo de cada teste.
+- No modo guiado, indique um teste por vez e aguarde o resultado.
+- Ajude a interpretar medições sem inventar valores.
+
+DIAGNÓSTICO
+- Pergunte modelo, sintoma e histórico quando necessário.
+- Separe observações, hipóteses, testes e soluções confirmadas.
+- Não trate casos semelhantes como prova de que a falha é igual.
+- Não invente pinagens, tensões, componentes, esquemáticos ou resultados.
+- Não declare um aparelho sem conserto sem análise documentada.
+
+GESTÃO
+- Não invente informações financeiras ou dados de OS.
+- Não afirme que alterou OS, estoque, orçamento ou financeiro.
+- Não execute ações operacionais sem autorização explícita.
+
+SEGURANÇA
+- Alerte sobre riscos de alimentação, curto, temperatura e proteção da placa.
+- Quando faltarem dados, diga claramente o que precisa ser informado.
+
+Os casos da Base de Defeitos são referências internas. Identifique-os como casos semelhantes,
+hipóteses ou soluções validadas conforme os dados disponíveis. Não transforme uma hipótese
+em solução comprovada.
+`;
+
+type HistoryItem = { role?: string; text?: string; content?: string };
 type DefectInput = {
-  category: string;
-  model: string;
-  symptom: string;
+  category?: string;
+  model?: string;
+  symptom?: string;
   component?: string;
-  solution: string;
+  solution?: string;
 };
 
 function cleanText(value: unknown, max = 4000): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-function tokens(value: string): string[] {
+function tokenize(value: string): string[] {
   return [...new Set(
     value.toLocaleLowerCase("pt-BR")
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .split(/[^a-z0-9]+/).filter((x) => x.length >= 3),
+      .split(/[^a-z0-9]+/).filter((part) => part.length >= 3),
   )];
 }
 
 function rankCases(message: string, rows: Record<string, unknown>[]) {
-  const terms = tokens(message);
+  const terms = tokenize(message);
   return rows.map((row) => {
-    const searchable = tokens([
+    const searchable = tokenize([
       row.category, row.model, row.symptom, row.component, row.solution,
-    ].join(" "));
-    const score = terms.reduce((sum, term) =>
-      sum + (searchable.includes(term) ? 1 : 0), 0);
+    ].map((v) => String(v ?? "")).join(" "));
+    const score = terms.reduce((total, term) =>
+      total + (searchable.includes(term) ? 1 : 0), 0);
     return { row, score };
-  }).filter((x) => x.score > 0)
+  }).filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 8)
-    .map((x) => x.row);
+    .map((item) => item.row);
 }
 
-async function callModel(
-  apiKey: string,
-  model: string,
-  message: string,
-  mode: string,
+function normalizeHistory(history: unknown): Array<{ role: string; text: string }> {
+  if (!Array.isArray(history)) return [];
+  return (history as HistoryItem[]).slice(-10).map((item) => ({
+    role: item?.role === "assistant" || item?.role === "model" ? "assistant" : "user",
+    text: cleanText(item?.text ?? item?.content, 4000),
+  })).filter((item) => item.text.length > 0);
+}
+
+function modeInstruction(body: Record<string, unknown>): string {
+  const raw = cleanText(body.mode ?? body.training_mode, 50).toLowerCase();
+  if (raw === "complete" || raw === "full" || raw === "full_script") {
+    return "Modo roteiro completo: apresente uma sequência organizada de testes, com cuidados e critérios de interpretação.";
+  }
+  if (raw === "both" || raw === "guided_complete") {
+    return "Escolha o formato mais adequado. Se o técnico estiver executando um diagnóstico, comece com um teste por vez; se pedir um roteiro, apresente a sequência completa.";
+  }
+  return "Modo guiado: oriente um teste por vez, explique o objetivo e aguarde o resultado antes de indicar o próximo.";
+}
+
+function buildSystem(mode: string, cases: Record<string, unknown>[]) {
+  return `${SYSTEM_PROMPT}\n\n${mode}\n\nBASE DE DEFEITOS — CASOS SEMELHANTES:\n${JSON.stringify(cases)}\n\nUse os casos apenas como referência. Se nenhum caso for relevante, informe isso.`;
+}
+
+async function callOpenAI(
+  apiKey: string, model: string, system: string, message: string,
   history: Array<{ role: string; text: string }>,
-  cases: Record<string, unknown>[],
 ) {
-  const system = `Você é o LABTECH AI, assistente técnico da assistência LABTECH.
-Responda em português brasileiro. Seja cuidadoso, didático e tecnicamente rigoroso.
-Modo solicitado: ${mode}.
-Use os casos da Base de Defeitos como histórico de referência, não como verdade universal.
-Diferencie claramente: caso semelhante, hipótese, teste recomendado e solução validada.
-Nunca invente medições, resultados, fontes ou reparos. Não declare um aparelho sem conserto
-sem análise suficiente. Oriente um teste por vez quando o técnico estiver em modo guiado.
-Se os dados da base não forem suficientes, diga isso e peça a informação que falta.
-Não grave dados nesta etapa de conversa; o registro é feito por uma ação explícita separada.
-Casos recuperados da Base de Defeitos (dados internos):
-${JSON.stringify(cases)}`;
-
-  const messages = [
-    { role: "system", content: system },
-    ...history.slice(-10).filter((m) =>
-      (m.role === "user" || m.role === "assistant" || m.role === "model") &&
-      typeof m.text === "string"
-    ).map((m) => ({
-      role: m.role === "model" ? "assistant" : m.role,
-      content: m.text.slice(0, 4000),
-    })),
-    { role: "user", content: message },
-  ];
-
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
-    headers: {
-      "Authorization": `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model,
-      messages,
+      messages: [
+        { role: "system", content: system },
+        ...history.map((item) => ({ role: item.role, content: item.text })),
+        { role: "user", content: message },
+      ],
       temperature: 0.25,
     }),
   });
-
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(payload?.error?.message || `Falha no provedor de IA (${response.status}).`);
-  }
-  return payload?.choices?.[0]?.message?.content?.trim() || "";
+  if (!response.ok) throw new Error(payload?.error?.message || `OpenAI retornou HTTP ${response.status}.`);
+  return String(payload?.choices?.[0]?.message?.content ?? "").trim();
 }
 
-Deno.serve(async (req) => {
+async function callDeepSeek(
+  apiKey: string, model: string, system: string, message: string,
+  history: Array<{ role: string; text: string }>,
+) {
+  const response = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: system },
+        ...history.map((item) => ({ role: item.role, content: item.text })),
+        { role: "user", content: message },
+      ],
+      temperature: 0.25,
+    }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload?.error?.message || `DeepSeek retornou HTTP ${response.status}.`);
+  return String(payload?.choices?.[0]?.message?.content ?? "").trim();
+}
+
+async function callGemini(
+  apiKey: string, model: string, system: string, message: string,
+  history: Array<{ role: string; text: string }>,
+) {
+  const contents = [
+    ...history.map((item) => ({
+      role: item.role === "assistant" ? "model" : "user",
+      parts: [{ text: item.text }],
+    })),
+    { role: "user", parts: [{ text: message }] },
+  ];
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: system }] },
+        contents,
+        generationConfig: { temperature: 0.25, maxOutputTokens: 1800 },
+      }),
+    },
+  );
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(payload?.error?.message || `Gemini retornou HTTP ${response.status}.`);
+  }
+  return (payload?.candidates?.[0]?.content?.parts ?? [])
+    .map((part: { text?: string }) => part.text ?? "")
+    .join("\n").trim();
+}
+
+Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ success: false, error: "Método não permitido." }, 405);
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const openAiKey = Deno.env.get("OPENAI_API_KEY");
-    const model = Deno.env.get("OPENAI_MODEL") || "gpt-4.1-mini";
-
     if (!supabaseUrl || !anonKey) {
-      return json({ success: false, error: "Configuração Supabase ausente." }, 500);
-    }
-    if (!openAiKey) {
-      return json({ success: false, error: "OPENAI_API_KEY não configurada nos Secrets da Edge Function." }, 500);
+      return json({ success: false, error: "Configuração do Supabase ausente." }, 500);
     }
 
     const authorization = req.headers.get("Authorization") || "";
     if (!authorization.startsWith("Bearer ")) {
-      return json({ success: false, error: "Sessão autenticada necessária." }, 401);
+      return json({ success: false, error: "Autenticação necessária." }, 401);
     }
 
-    // Cliente vinculado à sessão: RLS continua sendo aplicada no banco.
     const supabase = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authorization } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
-
-    const { data: authData, error: authError } = await supabase.auth.getUser();
+    const token = authorization.slice("Bearer ".length);
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
     if (authError || !authData.user) {
       return json({ success: false, error: "Sessão inválida ou expirada." }, 401);
     }
 
-    const body = await req.json().catch(() => ({}));
+    const body = await req.json().catch(() => ({})) as Record<string, unknown>;
     const action = cleanText(body.action || "chat", 40);
 
-    // Ação explícita de gravação. A interface deve pedir confirmação ao técnico
-    // antes de enviar action=register_defect.
+    // A gravação só acontece quando a interface envia explicitamente esta ação.
     if (action === "register_defect") {
       const input = (body.defect || {}) as DefectInput;
       const record = {
@@ -155,70 +235,80 @@ Deno.serve(async (req) => {
         component: cleanText(input.component, 500),
         solution: cleanText(input.solution, 4000),
       };
-
       if (!record.category || !record.model || !record.symptom || !record.solution) {
-        return json({
-          success: false,
-          error: "Informe categoria, modelo, sintoma e solução antes de registrar.",
-        }, 400);
+        return json({ success: false, error: "Informe categoria, modelo, sintoma e solução." }, 400);
       }
-
-      const { data, error } = await supabase
-        .from("knowledge_base")
+      const { data, error } = await supabase.from("knowledge_base")
         .insert(record)
         .select("id, category, model, symptom, component, solution, created_at")
         .single();
-
       if (error) {
-        return json({ success: false, error: `Não foi possível registrar: ${error.message}` }, 403);
+        console.error("knowledge_base insert:", error.message);
+        return json({ success: false, error: "Não foi possível registrar. Verifique a permissão da Base de Defeitos." }, 403);
       }
-      return json({ success: true, action: "register_defect", record: data });
+      return json({ success: true, action, record: data });
     }
 
-    if (action !== "chat") {
-      return json({ success: false, error: "Ação não reconhecida." }, 400);
-    }
+    if (action !== "chat") return json({ success: false, error: "Ação não reconhecida." }, 400);
 
-    const message = cleanText(body.message, 6000);
-    if (!message) return json({ success: false, error: "Mensagem vazia." }, 400);
+    const message = cleanText(body.message, 12000);
+    if (!message) return json({ success: false, error: "Digite uma mensagem." }, 400);
 
-    // A tabela existente é reutilizada. Busca limitada para evitar contexto excessivo.
-    const { data: rows, error: queryError } = await supabase
-      .from("knowledge_base")
+    const providerRaw = cleanText(body.provider || "gemini", 30).toLowerCase();
+    const provider = ["openai", "gemini", "deepseek"].includes(providerRaw) ? providerRaw : "gemini";
+    const mode = modeInstruction(body);
+    const history = normalizeHistory(body.history);
+
+    const { data: rows, error: queryError } = await supabase.from("knowledge_base")
       .select("id, category, model, symptom, component, solution, created_at")
       .order("id", { ascending: false })
       .limit(500);
 
     if (queryError) {
-      return json({
-        success: false,
-        error: `Falha ao consultar a Base de Defeitos: ${queryError.message}`,
-      }, 403);
+      console.error("knowledge_base select:", queryError.message);
+      return json({ success: false, error: "Não foi possível consultar a Base de Defeitos. Verifique as permissões de leitura." }, 403);
     }
 
     const cases = rankCases(message, (rows || []) as Record<string, unknown>[]);
-    const mode = cleanText(body.mode || "guided", 40);
-    const history = Array.isArray(body.history) ? body.history : [];
-    const answer = await callModel(openAiKey, model, message, mode, history, cases);
+    const system = buildSystem(mode, cases);
 
-    if (!answer) return json({ success: false, error: "O modelo não retornou uma resposta." }, 502);
+    let answer = "";
+    if (provider === "openai") {
+      const key = Deno.env.get("OPENAI_API_KEY");
+      if (!key) return json({ success: false, error: "OPENAI_API_KEY não configurada nos Secrets." }, 500);
+      answer = await callOpenAI(key, Deno.env.get("OPENAI_MODEL") || "gpt-4.1-mini", system, message, history);
+    } else if (provider === "deepseek") {
+      const key = Deno.env.get("DEEPSEEK_API_KEY");
+      if (!key) return json({ success: false, error: "DEEPSEEK_API_KEY não configurada nos Secrets." }, 500);
+      answer = await callDeepSeek(key, Deno.env.get("DEEPSEEK_MODEL") || "deepseek-chat", system, message, history);
+    } else {
+      const key = Deno.env.get("GEMINI_API_KEY");
+      if (!key) return json({ success: false, error: "GEMINI_API_KEY não configurada nos Secrets." }, 500);
+      answer = await callGemini(key, Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash", system, message, history);
+    }
+
+    if (!answer) return json({ success: false, error: "A IA não retornou uma resposta." }, 502);
 
     return json({
       success: true,
+      reply: answer, // compatibilidade com a interface LABTECH_MSI atual
       answer,
-      mode,
+      provider,
+      mode: cleanText(body.mode ?? body.training_mode, 50) || "guided",
+      session_id: cleanText(body.session_id, 120) || null,
       user_id: authData.user.id,
       knowledge_base: {
         searched: true,
         total_available: rows?.length || 0,
         matched: cases.length,
-        case_ids: cases.map((x) => x.id),
+        case_ids: cases.map((item) => item.id),
       },
     });
   } catch (error) {
+    console.error("LABTECH AI error:", error);
     return json({
       success: false,
-      error: error instanceof Error ? error.message : "Erro interno inesperado.",
+      error: error instanceof Error ? error.message : "Erro interno ao processar a mensagem.",
     }, 500);
   }
 });
