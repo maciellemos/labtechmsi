@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LABTECH_MSI | Laboratório de Eletrônica, Informática & Store - Ceará-Mirim/RN</title>
+  <title>LABTECH_MSI 2.0 | Evolução Integrada</title>
   <meta name="description" content="Assistência técnica especializada em reparo de placas, notebooks, smartphones, placas de vídeo, consoles e loja de acessórios na Rua 8 de Dezembro, Ceará-Mirim/RN." />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#071426" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -45,6 +45,77 @@
     }
     body.labtech-sector-layout .labtech-legacy-navigation { display:none !important; }
 
+
+    /* V2.4.4 — agente realmente fixo à janela e menus mais legíveis */
+    #labtech-agent-launcher {
+      position: fixed !important;
+      right: 18px !important;
+      bottom: 18px !important;
+      left: auto !important;
+      top: auto !important;
+      z-index: 9999 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(0,0,0,.48), 0 0 18px rgba(16,185,129,.24) !important;
+    }
+    #labtech-agent-launcher.hidden { display: none !important; }
+    #labtech-agent-panel {
+      position: fixed !important;
+      right: 18px !important;
+      bottom: 76px !important;
+      left: auto !important;
+      top: auto !important;
+      z-index: 10000 !important;
+    }
+    .labtech-sector-sidebar .labtech-sector-link {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px !important;
+      margin: 1px 0;
+      border: 0 !important;
+      border-radius: 7px;
+      background: transparent;
+      color: #cbd5e1 !important;
+      font-family: inherit !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      line-height: 1.35 !important;
+      letter-spacing: 0 !important;
+      text-align: left;
+      text-shadow: none !important;
+      -webkit-text-stroke: 0 !important;
+      -webkit-text-fill-color: currentColor !important;
+      appearance: none;
+      box-shadow: none !important;
+    }
+    .labtech-sector-sidebar .labtech-sector-link:hover,
+    .labtech-sector-sidebar .labtech-sector-link:focus-visible {
+      color: #67e8f9 !important;
+      background: rgba(6,182,212,.10) !important;
+      outline: none;
+    }
+    .labtech-sector-sidebar .labtech-sector-link.is-active {
+      color: #06111f !important;
+      background: #06b6d4 !important;
+      font-weight: 700 !important;
+    }
+    .labtech-sector-sidebar .labtech-sector-group summary {
+      font-size: 11px !important;
+      padding: 9px 9px !important;
+      font-weight: 700 !important;
+      text-shadow: none !important;
+      -webkit-text-stroke: 0 !important;
+      -webkit-text-fill-color: currentColor !important;
+    }
+    @media (max-width: 900px) {
+      #labtech-agent-launcher { right: 12px !important; bottom: 12px !important; }
+      #labtech-agent-panel { right: 10px !important; bottom: 68px !important; }
+    }
+
     /* Sidebar em coluna: corrige o estreitamento causado pelo display:flex em linha */
     .labtech-sector-sidebar {
       position:fixed; z-index:55; top:64px; bottom:0; left:0;
@@ -70,6 +141,33 @@
       body.labtech-sector-menu-open #labtech-sector-backdrop { display:block; position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.55); }
     }
   </style>
+
+  <style id="labtech-2-0-integrated-theme">
+    :root { color-scheme: dark; --lt2-bg:#071426; --lt2-panel:#0d2038; --lt2-line:#1d3b5c; --lt2-blue:#1689e8; --lt2-cyan:#38c7ef; }
+    html, body { background-color:#071426 !important; color:#eaf4ff; }
+    body { background-image:radial-gradient(circle at 80% -10%, rgba(18,59,98,.55), transparent 35%); }
+    .glass-card { background:rgba(13,32,56,.90) !important; border-color:rgba(56,199,239,.18) !important; }
+    header.sticky { background:rgba(8,24,43,.96) !important; border-color:#1d3b5c !important; }
+    .labtech-sector-sidebar { background:rgba(8,24,43,.985) !important; border-right:1px solid #1d3b5c !important; box-shadow:12px 0 35px rgba(0,0,0,.25) !important; }
+    .labtech-sector-group { background:linear-gradient(145deg,#0d2038,#0a1b30) !important; border-color:#1d3b5c !important; }
+    .labtech-sector-group summary { color:#eaf4ff !important; }
+    .labtech-sector-link { color:#b9cce0 !important; }
+    .labtech-sector-link:hover,.labtech-sector-link:focus-visible { color:#fff !important; background:rgba(22,137,232,.16) !important; }
+    .labtech-sector-link.is-active { color:#fff !important; background:linear-gradient(135deg,#1689e8,#0862ad) !important; }
+    #bench-app-view { color:#eaf4ff; }
+    #bench-app-view .glass-card { background:linear-gradient(145deg,rgba(13,32,56,.96),rgba(10,27,48,.96)) !important; border-color:#1d3b5c !important; }
+    #labtech-agent-launcher { background:linear-gradient(135deg,#1689e8,#0862ad) !important; color:#fff !important; border:1px solid #38c7ef !important; box-shadow:0 10px 30px rgba(0,0,0,.48),0 0 18px rgba(22,137,232,.25) !important; }
+    #labtech-agent-panel { background:#0d2038 !important; border-color:#1d3b5c !important; }
+    #labtech-agent-panel > header { background:#08182b !important; border-color:#1d3b5c !important; }
+    input,select,textarea { accent-color:#1689e8; }
+    ::-webkit-scrollbar-track { background:#071426 !important; }
+    ::-webkit-scrollbar-thumb { background:#1d3b5c !important; }
+    @media(max-width:900px) {
+      body.labtech-sector-layout #bench-app-view { padding-top:72px !important; }
+      .labtech-sector-sidebar { background:rgba(8,24,43,.99) !important; }
+    }
+  </style>
+
 </head>
 <body class="min-h-screen flex flex-col tech-grid pb-20 md:pb-0">
 
@@ -303,11 +401,12 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
             <span class="text-cyan-400 text-xs font-bold uppercase tracking-wider">Portal do Cliente • Tempo Real</span>
-            <h2 class="text-2xl font-extrabold text-white mt-1">Acompanhar Ordem de Serviço & PIX</h2>
-            <p class="text-sm text-slate-400 mt-1">Digite o código recebido no atendimento (ex.: <code class="text-cyan-300">OS-2026-101</code>).</p>
+            <h2 class="text-2xl font-extrabold text-white mt-1">Acompanhar Ordem de Serviço</h2>
+            <p class="text-sm text-slate-400 mt-1">Informe o código da OS e o PIN individual recebido pelo WhatsApp.</p>
           </div>
           <form onsubmit="handleCustomerTrackSubmit(event)" class="flex w-full md:w-auto gap-2">
-            <input id="customer-os-search" type="text" placeholder="Ex: OS-2026-101" class="flex-1 md:w-56 px-4 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-sm uppercase focus:outline-none focus:border-cyan-400" />
+            <input id="customer-os-search" type="text" required placeholder="Código da OS" class="flex-1 md:w-56 px-4 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-sm uppercase focus:outline-none focus:border-cyan-400" />
+            <input id="customer-os-pin" type="password" required inputmode="text" maxlength="8" pattern="[A-Fa-f0-9]{8}" placeholder="PIN (8 caracteres)" class="flex-1 md:w-44 px-4 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-sm uppercase focus:outline-none focus:border-cyan-400" />
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">Consultar</button>
           </form>
         </div>
@@ -671,6 +770,7 @@
     <!-- PILAR 3: BANCADA TÉCNICA -->
     <div id="pillar-group-bancada" class="hidden flex flex-wrap gap-2">
       <button type="button" id="tab-btn-labpro" onclick="switchBenchTab('labpro')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/50 text-cyan-300 font-extrabold text-xs transition">🔬 Lab PRO (Boardview • PanicFull • ADB)</button>
+      <button type="button" id="tab-btn-techscan" onclick="switchBenchTab('techscan')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🧪 LABTECH TECH • Scan & Diagnóstico</button>
       <button type="button" id="tab-btn-knowledge" onclick="switchBenchTab('knowledge')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🧠 Base de Defeitos</button>
       <button type="button" id="tab-btn-techlab" onclick="switchBenchTab('techlab')" class="bench-tab-btn px-3.5 py-1.5 rounded-lg bg-slateDark-800 text-slate-300 font-semibold text-xs transition">🔓 Desbloqueios, Películas & Benchmark</button>
     </div>
@@ -1478,7 +1578,44 @@
     </div>
 
     <!-- ABA: BASE DE DEFEITOS -->
-    <div id="bench-tab-knowledge" class="bench-tab-content hidden space-y-6">
+    <div id="bench-tab-techscan" class="bench-tab-content hidden space-y-5">
+  <div class="glass-card rounded-2xl p-5 border border-cyan-500/30 bg-gradient-to-br from-slate-950 to-slate-900">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div><span class="text-cyan-300 text-xs font-extrabold uppercase tracking-wider">Central técnica LABTECH</span><h2 class="text-2xl font-black text-white mt-1">LABTECH TECH</h2><p class="text-sm text-slate-400 mt-1">Scanner, diagnóstico e ferramentas da bancada em um só lugar.</p></div>
+      <span class="px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 text-xs font-bold">Módulo experimental</span>
+    </div>
+  </div>
+  <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+    <button type="button" onclick="labtechTechOpen('scan')" class="text-left glass-card rounded-xl p-4 border border-cyan-500/30 hover:border-cyan-400"><div class="text-2xl">📷</div><b class="block text-white mt-2">LABTECH SCAN</b><span class="text-xs text-slate-400">QR Code e código de barras pela câmera.</span></button>
+    <button type="button" onclick="openLabProSub('adb');switchBenchTab('labpro')" class="text-left glass-card rounded-xl p-4 border border-emerald-500/30 hover:border-emerald-400"><div class="text-2xl">🤖</div><b class="block text-white mt-2">Android / ADB</b><span class="text-xs text-slate-400">Abrir ferramentas Android já existentes.</span></button>
+    <button type="button" onclick="openLabProSub('panicfull');switchBenchTab('labpro')" class="text-left glass-card rounded-xl p-4 border border-rose-500/30 hover:border-rose-400"><div class="text-2xl">🍎</div><b class="block text-white mt-2">iPhone / Panic Full</b><span class="text-xs text-slate-400">Análise de registros e diagnóstico existente.</span></button>
+    <button type="button" onclick="openLabProSub('boardview');switchBenchTab('labpro')" class="text-left glass-card rounded-xl p-4 border border-amber-500/30 hover:border-amber-400"><div class="text-2xl">🗺️</div><b class="block text-white mt-2">Boardview</b><span class="text-xs text-slate-400">Mapeamento visual de placas e componentes.</span></button>
+    <button type="button" onclick="openLabProSub('malhas');switchBenchTab('labpro')" class="text-left glass-card rounded-xl p-4 border border-purple-500/30 hover:border-purple-400"><div class="text-2xl">🔌</div><b class="block text-white mt-2">Malhas e compatibilidade</b><span class="text-xs text-slate-400">Abrir ferramentas de engenharia existentes.</span></button>
+    <button type="button" onclick="labtechTechOpen('uart')" class="text-left glass-card rounded-xl p-4 border border-sky-500/30 hover:border-sky-400"><div class="text-2xl">📟</div><b class="block text-white mt-2">Console UART</b><span class="text-xs text-slate-400">Terminal serial experimental via USB compatível.</span></button>
+  </div>
+  <div id="labtech-tech-scan" class="glass-card rounded-2xl p-4 border border-cyan-500/25 space-y-3">
+    <div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="text-lg font-extrabold text-white">📷 LABTECH SCAN</h3><p class="text-xs text-slate-400">A câmera é ativada somente quando você clicar em iniciar. Requer HTTPS ou localhost e permissão do navegador.</p></div><span id="labtech-scan-support" class="text-xs text-slate-400">Verificando suporte…</span></div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="space-y-2"><video id="labtech-scan-video" class="w-full max-h-72 bg-black rounded-xl border border-slate-700" playsinline muted></video><div class="flex flex-wrap gap-2"><button type="button" onclick="labtechScanStart()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 text-xs font-extrabold">Iniciar câmera</button><button type="button" onclick="labtechScanStop()" class="px-4 py-2 rounded-lg bg-slate-700 text-white text-xs font-bold">Parar</button></div></div>
+      <div class="space-y-2"><label class="block text-xs text-slate-300 font-bold">Resultado da leitura</label><textarea id="labtech-scan-result" rows="4" readonly placeholder="O código lido aparecerá aqui…" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm"></textarea><div class="flex flex-wrap gap-2"><button type="button" onclick="labtechScanCopy()" class="px-3 py-2 rounded-lg bg-slate-700 text-white text-xs">Copiar resultado</button><button type="button" onclick="labtechScanUseAsOS()" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 text-xs">Usar como código de OS</button></div><p id="labtech-scan-status" class="text-xs text-slate-400" aria-live="polite">Pronto para iniciar.</p></div>
+    </div>
+    <p class="text-[11px] text-slate-500">Compatibilidade depende do navegador. Se BarcodeDetector não estiver disponível, use um leitor USB que funcione como teclado ou digite o código manualmente. Nenhum código é enviado automaticamente ao Supabase.</p>
+  </div>
+  <div id="labtech-tech-uart" class="glass-card rounded-2xl p-4 border border-sky-500/25 space-y-3">
+    <div><h3 class="text-lg font-extrabold text-white">📟 Console UART (experimental)</h3><p class="text-xs text-slate-400">Conexão serial local. Não envia comandos automaticamente ao aparelho.</p></div>
+    <div class="flex flex-wrap gap-2 items-center"><label class="text-xs text-slate-300">Velocidade <select id="labtech-uart-baud" class="ml-1 px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"><option>9600</option><option>57600</option><option selected>115200</option><option>230400</option><option>921600</option></select></label><button type="button" onclick="labtechUartConnect()" class="px-3 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold">Conectar porta</button><button type="button" onclick="labtechUartDisconnect()" class="px-3 py-2 rounded-lg bg-slate-700 text-white text-xs">Desconectar</button></div>
+    <pre id="labtech-uart-output" class="min-h-36 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-black p-3 text-xs text-emerald-300">Aguardando conexão serial…</pre>
+    <div class="flex gap-2"><input id="labtech-uart-input" class="min-w-0 flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" placeholder="Digite somente um comando técnico que você conhece"/><button type="button" onclick="labtechUartSend()" class="px-4 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold">Enviar</button></div>
+    <p class="text-[11px] text-amber-300">Atenção: use adaptador UART apropriado, níveis lógicos corretos (normalmente 1,8 V ou 3,3 V conforme a placa) e conexão GND/TX/RX conferida. Não conecte diretamente RS-232 de ±12 V ao aparelho.</p>
+  </div>
+  <div class="glass-card rounded-2xl p-4 border border-emerald-500/25 space-y-3">
+    <div><h3 class="text-lg font-extrabold text-white">🔐 Gerar PIN de acompanhamento da OS</h3><p class="text-xs text-slate-400">Disponível após instalar a migração SQL e autorizar seu usuário administrador.</p></div>
+    <div class="grid sm:grid-cols-2 gap-2"><input id="labtech-pin-os" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" placeholder="Código da OS"/><input id="labtech-pin-phone" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" placeholder="WhatsApp do cliente (DDD + número)"/></div>
+    <button type="button" onclick="labtechIssueTrackingPin()" class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold">Gerar PIN e preparar WhatsApp</button><div id="labtech-pin-result" class="text-sm text-slate-300" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="bench-tab-knowledge" class="bench-tab-content hidden space-y-6">
       <div class="glass-card rounded-2xl p-6 border border-cyan-500/20">
         <div class="mb-4">
           <h3 class="font-bold text-white text-lg">🧠 Registrar Defeito & Solução na Base Técnica</h3>
@@ -2585,27 +2722,6 @@
     </div>
   </div>
 
-  <div id="password-recovery-modal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-2xl p-6 w-full max-w-sm border border-emerald-500/30 space-y-4">
-      <div>
-        <h3 class="font-bold text-white text-lg">🔐 Criar nova senha</h3>
-        <p class="text-xs text-slate-400 mt-1">Defina uma nova senha para acessar a Bancada LABTECH_MSI.</p>
-      </div>
-      <form onsubmit="handlePasswordRecovery(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Nova senha</label>
-          <input id="recovery-password-input" type="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo de 8 caracteres" class="w-full px-3.5 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Confirmar nova senha</label>
-          <input id="recovery-password-confirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Digite novamente" class="w-full px-3.5 py-2.5 rounded-xl bg-slateDark-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400" />
-        </div>
-        <p id="recovery-error-msg" class="hidden text-xs text-rose-400"></p>
-        <button id="recovery-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">Salvar nova senha</button>
-      </form>
-    </div>
-  </div>
-
   <div id="pix-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl p-6 w-full max-w-md border border-cyan-500/30 space-y-4">
       <div class="flex justify-between items-center">
@@ -2642,18 +2758,9 @@
     </div>
   </div>
   <script>
-     SUPABASE_URL = 'https://shhqlfxptomageoxlxbu.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_JumNMKTABz50bB040Gm_iQ_eWvvjTxB';
+     const SUPABASE_URL = 'COLE_A_PROJECT_URL_DO_SUPABASE_TESTE_AQUI';
+    const SUPABASE_KEY = 'COLE_A_PUBLISHABLE_KEY_DO_SUPABASE_TESTE_AQUI';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    // Recuperação de senha: o Supabase retorna ao site com uma sessão temporária.
-    // O evento PASSWORD_RECOVERY abre a tela para definir a nova senha.
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY' && session) {
-        const recoveryModal = document.getElementById('password-recovery-modal');
-        if (recoveryModal) recoveryModal.classList.remove('hidden');
-      }
-    });
 
     const WHATSAPP_NUMBER = '5584991216849';
     let currentUser = null;
@@ -3046,74 +3153,40 @@ let currentBannerIdx = 0;
 
     async function searchCustomerOS() {
       const inputEl = document.getElementById('customer-os-search');
+      const pinEl = document.getElementById('customer-os-pin');
       const container = document.getElementById('customer-os-result');
-      if (!inputEl || !container) return;
+      if (!inputEl || !pinEl || !container) return;
       const query = inputEl.value.trim().toUpperCase();
-      if (!query) {
-        container.innerHTML = `<p class="text-sm text-slate-400">Informe o código da Ordem de Serviço acima para consultar em tempo real.</p>`;
+      const pin = pinEl.value.trim().toUpperCase();
+      if (!query || !/^[A-F0-9]{8}$/.test(pin)) {
+        container.innerHTML = `<p class="text-sm text-amber-300">Informe o código da OS e o PIN de 8 caracteres recebido da LABTECH.</p>`;
         return;
       }
-      container.innerHTML = `<p class="text-sm text-cyan-300 animate-pulse">Consultando Ordem de Serviço na nuvem...</p>`;
-      await loadPixSettings();
-      const { data: order, error } = await supabaseClient.from('orders').select('*').ilike('id', query).maybeSingle();
-      if (error) {
-        container.innerHTML = `<div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm">Erro ao consultar: ${escapeHTML(error.message)}</div>`;
-        return;
+      container.innerHTML = `<p class="text-sm text-cyan-300 animate-pulse">Validando acesso seguro…</p>`;
+      try {
+        const { data, error } = await supabaseClient.rpc('public_order_status_secure', { p_os_code: query, p_pin: pin });
+        if (error) throw error;
+        const order = Array.isArray(data) ? data[0] : data;
+        if (!order) {
+          container.innerHTML = `<div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-sm">Não foi possível validar os dados informados. Confira o código e o PIN ou fale com a LABTECH.</div>`;
+          return;
+        }
+        const status = String(order.status || 'Em análise');
+        const steps = ['Entrada', 'Em Análise', 'Orçamento Enviado', 'Em Reparo', 'Pronto', 'Entregue'];
+        const aliases = { 'Aguardando Orçamento': 'Orçamento Enviado', 'Concluído': 'Pronto', 'Concluido': 'Pronto' };
+        const normalized = aliases[status] || status;
+        const currentIdx = Math.max(0, steps.indexOf(normalized));
+        const timelineHtml = steps.slice(0,5).map((step, idx) => {
+          const active = idx <= currentIdx;
+          return `<div class="flex-1 flex flex-col items-center text-center"><div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${active ? 'bg-cyan-500 text-slate-950' : 'bg-slateDark-800 text-slate-500 border border-slate-700'}">${active ? '✓' : idx + 1}</div><span class="text-[11px] mt-1.5 ${active ? 'text-cyan-300 font-semibold' : 'text-slate-500'}">${step}</span></div>`;
+        }).join('');
+        const date = order.created_at ? new Date(order.created_at).toLocaleDateString('pt-BR') : '—';
+        container.innerHTML = `<div class="p-5 rounded-2xl bg-slateDark-950/90 border border-slate-800 space-y-5"><div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4"><div><span class="text-xs font-mono text-cyan-400 font-bold">${escapeHTML(order.id)}</span><h3 class="text-lg font-bold text-white">${escapeHTML(order.category || 'Equipamento')} • ${escapeHTML(order.model || 'Modelo não informado')}</h3><p class="text-xs text-slate-400">Abertura: ${escapeHTML(date)}</p></div><span class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold">${escapeHTML(status)}</span></div><div class="flex items-start justify-between gap-1 pt-1">${timelineHtml}</div><p class="text-xs text-slate-400">Esta consulta exibe somente informações de acompanhamento autorizadas pela LABTECH. Para dúvidas sobre o serviço, entre em contato com nosso atendimento.</p></div>`;
+        pinEl.value = '';
+      } catch (error) {
+        console.error('Falha no acompanhamento seguro:', error);
+        container.innerHTML = `<div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm">A consulta segura ainda não está disponível neste ambiente. A função public_order_status_secure precisa ser instalada e testada no Supabase. Nenhum dado privado foi consultado.</div>`;
       }
-      if (!order) {
-        container.innerHTML = `<div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">Ordem de Serviço <strong>${escapeHTML(query)}</strong> não encontrada.</div>`;
-        return;
-      }
-      const steps = ['Entrada', 'Em Análise', 'Orçamento Enviado', 'Em Reparo', 'Pronto'];
-      const currentIdx = order.status === 'Entregue' ? 4 : Math.max(0, steps.indexOf(order.status));
-      const pixPayload = generatePixBrCode(cachedPix.pix_key, cachedPix.pix_receiver, order.price, order.id);
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(pixPayload)}`;
-
-      const timelineHtml = steps.map((step, idx) => {
-        const active = idx <= currentIdx;
-        return `<div class="flex-1 flex flex-col items-center text-center"><div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${active ? 'bg-cyan-500 text-slate-950' : 'bg-slateDark-800 text-slate-500 border border-slate-700'}">${active ? '✓' : idx + 1}</div><span class="text-[11px] mt-1.5 ${active ? 'text-cyan-300 font-semibold' : 'text-slate-500'}">${step}</span></div>`;
-      }).join('');
-
-      container.innerHTML = `
-        <div class="p-5 rounded-2xl bg-slateDark-950/90 border border-slate-800 space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-            <div>
-              <span class="text-xs font-mono text-cyan-400 font-bold">${escapeHTML(order.id)}</span>
-              <h3 class="text-lg font-bold text-white">${escapeHTML(order.category)} • ${escapeHTML(order.model)}</h3>
-              <p class="text-xs text-slate-400">Cliente: ${escapeHTML(order.client)}</p>
-            </div>
-            <div class="text-right">
-              <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold">${escapeHTML(order.status)}</span>
-              <p class="text-lg font-extrabold text-emerald-400 mt-1">${formatCurrency(order.price)}</p>
-            </div>
-          </div>
-          <div class="flex items-start justify-between gap-1 pt-1">${timelineHtml}</div>
-          <div class="grid md:grid-cols-2 gap-4 text-sm">
-            <div class="p-4 rounded-xl bg-slateDark-900 border border-slate-800 space-y-2">
-              <p class="text-xs font-bold uppercase text-slate-400">Relato & Laudo Técnico</p>
-              <p class="text-slate-300"><strong>Defeito:</strong> ${escapeHTML(order.issue)}</p>
-              <p class="text-slate-300"><strong>Diagnóstico:</strong> ${escapeHTML(order.diagnosis || 'Em avaliação na bancada.')}</p>
-              ${order.status === 'Orçamento Enviado' ? `<button type="button" onclick="approveCustomerQuote('${escapeHTML(order.id)}', '${escapeHTML(order.model)}', ${Number(order.price)})" class="mt-2 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">✅ Aprovar Orçamento Agora</button>` : ''}
-            </div>
-            <div class="p-4 rounded-xl bg-slateDark-900 border border-cyan-500/25 flex flex-col sm:flex-row items-center gap-4">
-              <img src="${qrUrl}" alt="QR Code PIX" class="w-32 h-32 rounded-lg bg-white p-1.5 shrink-0" />
-              <div class="space-y-2 text-xs w-full">
-                <p class="font-bold text-cyan-300 uppercase">Pagamento PIX</p>
-                <p class="text-slate-300">Chave: <strong class="text-white select-all">${escapeHTML(cachedPix.pix_key)}</strong></p>
-                <button type="button" onclick="copyPixCode('${escapeHTML(pixPayload)}')" class="w-full py-2 px-3 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-bold transition">📋 Copiar PIX Copia e Cola</button>
-                <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Olá LABTECH_MSI! Segue comprovante PIX referente à ${order.id} (${order.model}) no valor de ${formatCurrency(order.price)}.`)}" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition">Enviar Comprovante</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    async function approveCustomerQuote(osId, model, price) {
-      const { error } = await supabaseClient.from('orders').update({ status: 'Em Reparo' }).eq('id', osId);
-      if (error) return alert('Não foi possível aprovar online: ' + error.message);
-      await searchCustomerOS();
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Olá LABTECH_MSI! Aprovo o orçamento da ${osId} (${model}) no valor de ${formatCurrency(price)}.`)}`, '_blank', 'noopener,noreferrer');
     }
 
     function copyPixCode(text) {
@@ -3127,6 +3200,119 @@ let currentBannerIdx = 0;
       const text = `*SOLICITAÇÃO DE ORÇAMENTO - LABTECH_MSI*\n*Protocolo:* ${protocol}\n*Cliente:* ${document.getElementById('quote-name').value.trim()}\n*Equipamento:* ${document.getElementById('quote-device').value}\n*Modelo:* ${document.getElementById('quote-model').value.trim()}\n*Problema:* ${document.getElementById('quote-issue').value.trim()}`;
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
+
+    // ==================== LABTECH TECH: SCANNER E UART ====================
+    let labtechScanStream = null;
+    let labtechScanActive = false;
+    let labtechSerialPort = null;
+    let labtechSerialReader = null;
+    let labtechSerialWriter = null;
+
+    function labtechTechOpen(which) {
+      document.getElementById('labtech-tech-scan')?.classList.toggle('hidden', which !== 'scan');
+      document.getElementById('labtech-tech-uart')?.classList.toggle('hidden', which !== 'uart');
+      if (which === 'scan') document.getElementById('labtech-tech-scan')?.scrollIntoView({behavior:'smooth',block:'start'});
+      if (which === 'uart') document.getElementById('labtech-tech-uart')?.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+
+    async function labtechScanStart() {
+      const status = document.getElementById('labtech-scan-status');
+      const video = document.getElementById('labtech-scan-video');
+      if (!navigator.mediaDevices?.getUserMedia) { status.textContent = 'Câmera indisponível. Use HTTPS/localhost e um navegador compatível.'; return; }
+      if (!('BarcodeDetector' in window)) { status.textContent = 'Este navegador não oferece BarcodeDetector. Use leitor USB como teclado ou digite o código.'; return; }
+      try {
+        const detector = new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e','itf','codabar','data_matrix','pdf417']});
+        labtechScanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+        video.srcObject = labtechScanStream;
+        await video.play();
+        labtechScanActive = true;
+        status.textContent = 'Câmera ativa. Aponte para um QR Code ou código de barras.';
+        document.getElementById('labtech-scan-support').textContent = 'Leitor disponível';
+        const scanLoop = async () => {
+          if (!labtechScanActive || !video.videoWidth) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length) {
+              const code = codes[0];
+              document.getElementById('labtech-scan-result').value = code.rawValue || '';
+              status.textContent = `Leitura concluída: ${code.format || 'código'}. Confira o conteúdo antes de utilizar.`;
+              labtechScanStop();
+              return;
+            }
+          } catch (e) { status.textContent = 'Não foi possível interpretar a imagem. Ajuste o foco e tente novamente.'; }
+          if (labtechScanActive) requestAnimationFrame(scanLoop);
+        };
+        requestAnimationFrame(scanLoop);
+      } catch (e) { status.textContent = `Não foi possível iniciar a câmera: ${e.message || e}`; labtechScanStop(); }
+    }
+    function labtechScanStop() {
+      labtechScanActive = false;
+      if (labtechScanStream) labtechScanStream.getTracks().forEach(t=>t.stop());
+      labtechScanStream = null;
+      const video = document.getElementById('labtech-scan-video');
+      if (video) { video.pause(); video.srcObject = null; }
+    }
+    async function labtechScanCopy() {
+      const value = document.getElementById('labtech-scan-result')?.value || '';
+      if (!value) return;
+      try { await navigator.clipboard.writeText(value); document.getElementById('labtech-scan-status').textContent = 'Resultado copiado.'; }
+      catch { document.getElementById('labtech-scan-status').textContent = 'Não foi possível copiar automaticamente; selecione o texto.'; }
+    }
+    function labtechScanUseAsOS() {
+      const value = document.getElementById('labtech-scan-result')?.value.trim() || '';
+      if (!value) return;
+      const field = document.getElementById('labtech-pin-os');
+      if (field) { field.value = value; document.getElementById('labtech-pin-os').scrollIntoView({behavior:'smooth',block:'center'}); }
+      else { const os = document.getElementById('customer-os-search'); if (os) os.value = value; }
+    }
+
+    async function labtechUartConnect() {
+      const output = document.getElementById('labtech-uart-output');
+      if (!('serial' in navigator)) { output.textContent = 'Web Serial não suportada neste navegador. Use Chrome ou Edge atualizado em HTTPS/localhost.'; return; }
+      try {
+        labtechSerialPort = await navigator.serial.requestPort();
+        await labtechSerialPort.open({baudRate:Number(document.getElementById('labtech-uart-baud').value)});
+        const decoder = new TextDecoderStream();
+        labtechSerialPort.readable.pipeTo(decoder.writable).catch(()=>{});
+        labtechSerialReader = decoder.readable.getReader();
+        labtechSerialWriter = labtechSerialPort.writable.getWriter();
+        output.textContent = 'Conectado. Aguardando dados da UART…\n';
+        (async()=>{ try { while (labtechSerialPort && labtechSerialReader) { const {value,done}=await labtechSerialReader.read(); if(done) break; if(value) { output.textContent += value; output.scrollTop=output.scrollHeight; } } } catch(e) { if(labtechSerialPort) output.textContent += `\nLeitura encerrada: ${e.message}`; } })();
+      } catch(e) { output.textContent = `Conexão não realizada: ${e.message || e}`; }
+    }
+    async function labtechUartSend() {
+      const output = document.getElementById('labtech-uart-output');
+      const value = document.getElementById('labtech-uart-input').value;
+      if (!labtechSerialWriter) { output.textContent += '\nSem conexão serial.'; return; }
+      if (!value) return;
+      try { await labtechSerialWriter.write(new TextEncoder().encode(value+'\r\n')); output.textContent += `\n> ${value}\n`; document.getElementById('labtech-uart-input').value=''; }
+      catch(e) { output.textContent += `\nFalha no envio: ${e.message || e}`; }
+    }
+    async function labtechUartDisconnect() {
+      try { if(labtechSerialReader) { await labtechSerialReader.cancel(); labtechSerialReader.releaseLock(); } } catch {}
+      try { if(labtechSerialWriter) { await labtechSerialWriter.close(); } } catch {}
+      try { if(labtechSerialPort) await labtechSerialPort.close(); } catch {}
+      labtechSerialReader=null; labtechSerialWriter=null; labtechSerialPort=null;
+      const output=document.getElementById('labtech-uart-output'); if(output) output.textContent += '\nDesconectado.';
+    }
+    async function labtechIssueTrackingPin() {
+      const os = document.getElementById('labtech-pin-os').value.trim().toUpperCase();
+      const phone = document.getElementById('labtech-pin-phone').value.replace(/\D/g,'');
+      const result = document.getElementById('labtech-pin-result');
+      if (!os) { result.textContent='Informe o código da OS.'; return; }
+      if (phone.length < 10) { result.textContent='Informe o WhatsApp com DDD.'; return; }
+      result.textContent='Solicitando geração segura do PIN…';
+      try {
+        const {data,error}=await supabaseClient.rpc('labtech_issue_order_tracking_pin',{p_os_code:os});
+        if(error) throw error;
+        const pin=String(data || '').trim();
+        if(!/^[A-F0-9]{8}$/.test(pin)) throw new Error('A função não retornou um PIN válido.');
+        const message=`Olá! Seu atendimento na LABTECH foi registrado.\n\nCódigo da OS: ${os}\nPIN de acompanhamento: ${pin}\n\nAcesse nosso site e informe o código da OS e o PIN para acompanhar o serviço.`;
+        const href=`https://wa.me/55${phone}?text=${encodeURIComponent(message)}`;
+        result.innerHTML=`<div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30"><p class="text-emerald-200 font-bold">PIN gerado: <span class="font-mono select-all">${escapeHTML(pin)}</span></p><p class="text-xs text-slate-300 mt-1">O PIN será exibido somente nesta resposta. Envie ao cliente e não compartilhe em canais públicos.</p><a class="inline-block mt-2 px-3 py-2 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold" target="_blank" rel="noopener noreferrer" href="${href}">Abrir WhatsApp</a></div>`;
+      } catch(e) { result.textContent=`Não foi possível gerar o PIN. Verifique se a migração SQL foi instalada e se seu usuário está autorizado. ${e.message || ''}`; }
+    }
+    window.addEventListener('beforeunload', ()=>{ labtechScanStop(); labtechUartDisconnect(); });
 
     // ==================== AUTENTICAÇÃO & NAVEGAÇÃO BANCADA ====================
     function switchAppMode(mode) {
@@ -3175,50 +3361,9 @@ let currentBannerIdx = 0;
     }
 
     async function logoutBench() {
-      const { error } = await supabaseClient.auth.signOut();
-      if (error) {
-        alert('Não foi possível encerrar a sessão: ' + error.message);
-        return;
-      }
-      currentUser = null;
-      switchAppMode('client');
-    }
-
-    async function handlePasswordRecovery(e) {
-      e.preventDefault();
-      const password = document.getElementById('recovery-password-input').value;
-      const confirmation = document.getElementById('recovery-password-confirm').value;
-      const errorEl = document.getElementById('recovery-error-msg');
-      const button = document.getElementById('recovery-submit-btn');
-      errorEl.classList.add('hidden');
-      if (password.length < 8) {
-        errorEl.textContent = 'A senha precisa ter pelo menos 8 caracteres.';
-        errorEl.classList.remove('hidden');
-        return;
-      }
-      if (password !== confirmation) {
-        errorEl.textContent = 'As senhas não coincidem.';
-        errorEl.classList.remove('hidden');
-        return;
-      }
-      button.disabled = true;
-      button.textContent = 'Salvando...';
-      const { error } = await supabaseClient.auth.updateUser({ password });
-      button.disabled = false;
-      button.textContent = 'Salvar nova senha';
-      if (error) {
-        errorEl.textContent = 'Não foi possível atualizar a senha: ' + error.message;
-        errorEl.classList.remove('hidden');
-        return;
-      }
-      document.getElementById('password-recovery-modal').classList.add('hidden');
-      document.getElementById('recovery-password-input').value = '';
-      document.getElementById('recovery-password-confirm').value = '';
       await supabaseClient.auth.signOut();
       currentUser = null;
       switchAppMode('client');
-      alert('Senha atualizada com sucesso! Entre na Bancada usando a nova senha.');
-      openModal('login-modal');
     }
 
     async function openPixConfigModal() {
@@ -3239,7 +3384,7 @@ let currentBannerIdx = 0;
       alert('Chave PIX atualizada com sucesso!');
     }
 
-    const ALL_BENCH_TABS = ['aihome', 'overview', 'orders', 'trade', 'knowledge', 'techlab', 'finance', 'catalog', 'returns', 'drive', 'courses', 'ailab', 'brain', 'checklists', 'investments', 'suppliers', 'labpro'];
+    const ALL_BENCH_TABS = ['aihome', 'overview', 'orders', 'trade', 'knowledge', 'techlab', 'finance', 'catalog', 'returns', 'drive', 'courses', 'ailab', 'brain', 'checklists', 'investments', 'suppliers', 'labpro', 'techscan'];
     function switchBenchTab(tab) {
       ALL_BENCH_TABS.forEach(t => {
         const panel = document.getElementById(`bench-tab-${t}`);
@@ -3273,10 +3418,10 @@ let currentBannerIdx = 0;
     function selectSector(sector) {
       const sectorTabs = {
         all: null,
-        celular: ['orders', 'techlab', 'knowledge', 'checklists', 'suppliers'],
+        celular: ['orders', 'techlab', 'techscan', 'knowledge', 'checklists', 'suppliers'],
         informatica: ['orders', 'knowledge', 'checklists', 'drive', 'courses'],
-        software: ['techlab', 'ailab', 'courses', 'drive'],
-        reparos: ['checklists', 'orders', 'knowledge', 'returns'],
+        software: ['techlab', 'techscan', 'ailab', 'courses', 'drive'],
+        reparos: ['checklists', 'orders', 'techscan', 'knowledge', 'returns'],
         gestao: ['aihome', 'overview', 'trade', 'finance', 'catalog', 'investments', 'suppliers']
       };
 
