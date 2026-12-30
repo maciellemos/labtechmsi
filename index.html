@@ -8477,6 +8477,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const selectedMode = document.getElementById('labtech-agent-training-mode')?.value || 'guided_complete';
     const mode = selectedMode === 'guided_complete' ? 'both' : selectedMode;
+    const provider = document.getElementById('labtech-agent-provider')?.value || 'gemini';
     const behaviorMode = agentGetStyle();
     agentBusy = true;
     if (send) { send.disabled = true; send.textContent = 'Analisando...'; }
@@ -8489,6 +8490,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body: {
           message,
           mode,
+          provider,
           behavior_mode: behaviorMode,
           behavior_instruction: AGENT_STYLES[behaviorMode],
           history: agentHistory.slice(-10)
@@ -8554,6 +8556,12 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div class="border-t border-slate-800 p-3 space-y-2 bg-slate-900">
         <div class="flex items-center justify-between gap-2"><span id="labtech-agent-status" class="text-[11px] text-amber-300">Aguardando conexão do backend.</span><span class="text-[10px] text-slate-500">LABTECH AI · Treinamento</span></div>
+        <label for="labtech-agent-provider" class="block text-[11px] font-bold text-slate-300">Provedor de IA</label>
+        <select id="labtech-agent-provider" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-2 text-xs text-white">
+          <option value="gemini" selected>Gemini — padrão</option>
+          <option value="openai">OpenAI</option>
+          <option value="deepseek">DeepSeek</option>
+        </select>
         <label for="labtech-agent-training-mode" class="block text-[11px] font-bold text-slate-300">Modo de treinamento de bancada</label>
         <select id="labtech-agent-training-mode" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-2 text-xs text-white">
           <option value="guided">Guiado — um teste por vez, aguarda meu resultado</option>
