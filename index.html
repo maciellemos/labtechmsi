@@ -8461,7 +8461,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function agentSetOpen(open) {
     const panel = document.getElementById('labtech-agent-panel');
     if (!panel) return;
+    // hidden e flex não devem ficar ativos ao mesmo tempo.
     panel.classList.toggle('hidden', !open);
+    panel.classList.toggle('flex', !!open);
     if (open) document.getElementById('labtech-agent-input')?.focus();
   }
 
